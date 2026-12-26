@@ -1,7 +1,7 @@
 // 更新前端后，把版本号 +1，员工手机会自动拿到新版
-const V = 'wdy-v12';
+const V = 'wdy-v13';
 const SHELL = ['./', 'index.html', 'config.js', 'lib/qrcode.js', 'manifest.webmanifest',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)));

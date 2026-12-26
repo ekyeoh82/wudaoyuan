@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e8b018">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -334,6 +334,14 @@ header.top .bell .nb,.nb2{position:absolute;top:-4px;right:-4px;min-width:17px;h
 .iosstep .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
 .iosstep b{font-size:15.5px}
 .iosfig{width:100%;max-width:260px;display:block;margin:8px auto 0}
+.login .logo{width:120px!important;height:120px!important;border-radius:50%!important;box-shadow:0 8px 22px rgba(6,21,40,.35)!important}
+.brand img{border-radius:50%!important;width:30px!important;height:30px!important}
+.dutycard{border-color:#d8c0f0;background:linear-gradient(135deg,#f7efff,#fff)}
+.drow{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #ecdcae}
+.drow .dn{flex:none;width:24px;height:24px;border-radius:50%;background:#f3e3b0;color:#7a4a00;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:8px}
+.dgrid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dgrid input{margin:0}
+.dside{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 </style>
 </head>
 <body>
@@ -512,7 +520,7 @@ function renderTabs() {
 
 function loginView() {
   $('#app').innerHTML = `<div class="login">
-    <img class="logo" src="icons/icon.svg" alt="">
+    <img class="logo" src="icons/logo.png" alt="">
     <h1>${esc(C.APP_NAME || '悟道院')}</h1><p class="c">${t('loginSub')}</p>
     ${installBanner()}
     <form id="lf"><label>${t('memberId')}</label><input name="id" autocomplete="username" inputmode="text" required>
@@ -534,7 +542,7 @@ function homeView() {
   const m = S.me;
   const gi = (k, ic, live, act) => `<button class="gi ${live ? '' : 'soon'}" data-act="${live ? act : 'soon'}"><span class="ic">${ICON[ic]}</span>${t(k)}</button>`;
   $('#app').innerHTML = `
-  <header class="top"><div class="brand"><img src="icons/icon.svg" alt="">${esc(C.APP_NAME || '悟道院')}</div>${DEMO ? `<span class="demo">${t('demo')}</span>` : ''}</header>
+  <header class="top"><div class="brand"><img src="icons/logo.png" alt="">${esc(C.APP_NAME || '悟道院')}</div>${DEMO ? `<span class="demo">${t('demo')}</span>` : ''}</header>
   ${installBanner()}
   <div class="mcard">
     <div class="badge">✓</div>
@@ -3619,11 +3627,11 @@ const FIG2 = svgPhone(`<rect x="44" y="40" width="112" height="104" rx="10" fill
   <rect x="50" y="94" width="100" height="16" rx="4" fill="#fff"/><rect x="50" y="114" width="100" height="16" rx="4" fill="#fff"/>`);
 const FIG3 = svgPhone(`<rect x="48" y="14" width="104" height="18" fill="#f7f7f9"/><text x="56" y="26" font-size="8" fill="#0a7aff">取消</text>
   <text x="124" y="26" font-size="9" fill="#0a7aff" font-weight="bold">${esc(t('add'))}</text><circle cx="135" cy="23" r="10" fill="none" stroke="#e8b018" stroke-width="2"><animate attributeName="r" values="9;12;9" dur="1.4s" repeatCount="indefinite"/></circle>
-  <image href="icons/icon-192.png" x="56" y="42" width="26" height="26"/><text x="88" y="59" font-size="9" fill="#333">悟道院</text>`);
+  <image href="icons/logo.png" x="56" y="42" width="26" height="26"/><text x="88" y="59" font-size="9" fill="#333">悟道院</text>`);
 const FIG4 = svgPhone(`<rect x="44" y="10" width="112" height="132" rx="12" fill="#3b6ea8"/>
   ${[0, 1, 2, 3].map(i => `<rect x="${54 + i * 25}" y="22" width="18" height="18" rx="5" fill="rgba(255,255,255,.55)"/>`).join('')}
   ${[0, 1, 2].map(i => `<rect x="${54 + i * 25}" y="50" width="18" height="18" rx="5" fill="rgba(255,255,255,.55)"/>`).join('')}
-  <image href="icons/icon-192.png" x="129" y="50" width="18" height="18"/><circle cx="138" cy="59" r="13" fill="none" stroke="#ffd54a" stroke-width="2"><animate attributeName="r" values="11;14;11" dur="1.4s" repeatCount="indefinite"/></circle>
+  <image href="icons/logo.png" x="129" y="50" width="18" height="18"/><circle cx="138" cy="59" r="13" fill="none" stroke="#ffd54a" stroke-width="2"><animate attributeName="r" values="11;14;11" dur="1.4s" repeatCount="indefinite"/></circle>
   <text x="138" y="78" font-size="6.5" fill="#fff" text-anchor="middle">悟道院</text>`);
 function iosGuideHtml() {
   if (isIOSOtherBrowser) return `<div class="iosstep"><div class="n">!</div><div><b>${t('iosNotSafari')}</b><div class="am">${t('iosWa')}</div>
@@ -3671,6 +3679,205 @@ FN.memberForm = async id => {
   if (id) return;
   const f = $('#ff'); if (!f || !f.pw) return;
   f.pw.required = false; const lb = f.pw.previousElementSibling; if (lb) lb.textContent = t('pwNewHint');
+};
+
+
+/* ================= v13：感恩生（值日生）——组长排班、发出、打印 ================= */
+Object.assign(I18N.zh, {
+  duty: '感恩生', dutyT: '感恩生（值日生）', dutyMine: '我的感恩生', dutyLead: '我排的值日表', dutyNew: '+ 新值日表', dutyNone: '最近没有安排',
+  dutyLeadNone: '还没有值日表', dutyDate: '日期 *', dutyEvent: '哪一场活动（可不选）', dutyEvNone: '— 不连活动 —', dutyTitle: '标题（可不填）', dutyNote: '备注（给大家看的）',
+  dutyRows: '安排（地点、工作、负责人都可以先空着）', dutyPlace: '地点', dutyTask: '做什么', dutyWho: '谁去做', dutyWhoPh: '输入名字或编号', dutyRowNote: '备注',
+  dutyAddRow: '+ 加一行', dutySave: '保存草稿', dutySend: '📨 保存并发给负责人', dutyResend: '📨 保存并重新发出', dutyPrint: '🖨️ 打印', dutyDel: '删除这张表',
+  dutyDraft: '草稿', dutySent: '已发出', dutyOk: '收到', dutyConfirmed: '✓ 已收到', dutyWait: '等待确认', dutySentN: '已发给 {n} 位负责人', dutyLeader: '组长',
+  dutyNoWho: '还没排人', dutyUnknown: '找不到这个人，请从列表选', dutyAsk: '有问题请联络组长', isLeaderF: '设为组长（可以排感恩生）', dutyPeople: '人',
+  dutyHint: '地点、工作的选项会记住你填过的，下次直接选。', dutyHome: '我的感恩生',
+});
+Object.assign(I18N.en, {
+  duty: 'Duty', dutyT: 'Duty roster (感恩生)', dutyMine: 'My duties', dutyLead: 'Rosters I made', dutyNew: '+ New roster', dutyNone: 'No duties coming up',
+  dutyLeadNone: 'No rosters yet', dutyDate: 'Date *', dutyEvent: 'Event (optional)', dutyEvNone: '— none —', dutyTitle: 'Title (optional)', dutyNote: 'Note for everyone',
+  dutyRows: 'Duties (place, task and person can be left blank for now)', dutyPlace: 'Place', dutyTask: 'Task', dutyWho: 'Who', dutyWhoPh: 'Type a name or ID', dutyRowNote: 'Note',
+  dutyAddRow: '+ Add row', dutySave: 'Save draft', dutySend: '📨 Save & send to people', dutyResend: '📨 Save & send again', dutyPrint: '🖨️ Print', dutyDel: 'Delete roster',
+  dutyDraft: 'Draft', dutySent: 'Sent', dutyOk: 'Got it', dutyConfirmed: '✓ Got it', dutyWait: 'Not confirmed', dutySentN: 'Sent to {n} people', dutyLeader: 'Leader',
+  dutyNoWho: 'Not assigned', dutyUnknown: 'Person not found. Pick from the list.', dutyAsk: 'Questions? Ask the leader', isLeaderF: 'Make group leader (can make duty rosters)', dutyPeople: 'people',
+  dutyHint: 'Places and tasks you type are remembered for next time.', dutyHome: 'My duties',
+});
+ICON.duty = sv('<path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1z"/><path d="M9 4v3h6V4M9 13l2 2 4-4"/>');
+
+/* ---------- 入口：首页卡片、组长的宫格、我的 ---------- */
+const _homeView13 = homeView;
+homeView = function () {
+  _homeView13();
+  const g = document.querySelector('#app .grid');
+  if (g && S.me.isLeader && !g.querySelector('[data-act="goDuty"]')) g.insertAdjacentHTML('beforeend', `<button class="gi" data-act="goDuty"><span class="ic">${ICON.duty}</span>${t('duty')}</button>`);
+  const anchor = $('#hmeal');
+  if (anchor && !$('#hduty')) anchor.insertAdjacentHTML('beforebegin', '<div id="hduty"></div>');
+  api('duties').then(d => { S.duties = d; const el = $('#hduty'); if (!el) return;
+    const up = d.mine.filter(x => x.date >= localDate());
+    el.innerHTML = up.length ? `<button class="mealcard dutycard" data-act="goDuty"><span class="mic">🙏</span><span style="flex:1"><b>${t('dutyHome')} · ${esc(dayLbl(up[0].date))}</b>
+      <div class="am">${esc(up[0].title)}</div><div class="am">${up[0].my.map(x => esc([x.place, x.task].filter(Boolean).join(' · ') || t('dutyAsk'))).join('；')}</div></span>
+      ${up[0].my.every(x => x.confirmed) ? `<span class="tag ok">${t('dutyConfirmed')}</span>` : `<span class="btn sm">${t('dutyOk')}</span>`}</button>` : '';
+  }).catch(() => {});
+};
+ACTIONS.goDuty = () => { S.tab = 'duty'; render(); };
+const _render13 = render;
+render = function () {
+  if (S.me && S.tab === 'duty') { $('#tabs').hidden = false; renderTabs(); dutyView(); window.scrollTo(0, 0); return; }
+  _render13();
+};
+const _openLink13 = openLink;
+openLink = function (l) { if (String(l || '').replace('#', '') === 'duty') { S.tab = 'duty'; return render(); } _openLink13(l); };
+const _meView13 = meView;
+meView = function () {
+  _meView13();
+  const j = document.querySelector('#app [data-fn="journeySheet"]');
+  if (j) j.insertAdjacentHTML('afterend', `<button class="item" data-act="goDuty">${ICON.duty}<span>${t('dutyMine')}</span><span class="r">${chev}</span></button>`);
+};
+
+/* ---------- 感恩生页面 ---------- */
+function dutyView() {
+  $('#app').innerHTML = `<header class="top"><div class="title">🙏 ${t('dutyT')}</div>${S.me.isLeader ? `<button class="btn" data-fn="dutyForm">${t('dutyNew')}</button>` : ''}</header><div id="dutyBody">${loader}</div>`;
+  api('duties').then(d => {
+    S.duties = d; const el = $('#dutyBody'); if (!el) return;
+    const mine = d.mine.map(x => `<div class="msg"><div class="mt">${esc(x.title)}</div><div class="am">📅 ${esc(dayLbl(x.date))} · ${t('dutyLeader')} ${esc(x.leader)}</div>
+      ${x.note ? `<div class="desc">${linkify(esc(x.note))}</div>` : ''}
+      <div class="group" style="margin:8px 0 0">${x.my.map(i => `<div class="item"><span style="flex:1"><b>${esc(i.place || '—')}</b> · ${esc(i.task || '—')}${i.note ? `<div class="am">${esc(i.note)}</div>` : ''}</span>${i.confirmed ? `<span class="tag ok">${t('dutyConfirmed')}</span>` : ''}</div>`).join('')}</div>
+      <div class="acts">${x.my.every(i => i.confirmed) ? '' : `<button class="btn" data-fn="dutyConfirm" data-arg="${esc(x.id)}">🙏 ${t('dutyOk')}</button>`}<button class="btn ghost" data-fn="dutyPrint" data-arg="${esc(x.id)}">${t('dutyPrint')}</button></div></div>`).join('');
+    const lead = d.isLeader ? `<h3 class="sec">${t('dutyLead')}</h3><div class="group">${d.lead.map(x => `<button class="item" data-fn="dutyForm" data-arg="${esc(x.id)}">
+      <span style="flex:1;text-align:left"><b>${esc(x.title)}</b> <span class="tag ${x.status === '已发出' ? 'ok' : ''}">${x.status === '已发出' ? t('dutySent') : t('dutyDraft')}</span>
+      <div class="am">📅 ${esc(dayLbl(x.date))} · ${x.items.length} ${t('dutyPlace')} · ${x.count} ${t('dutyPeople')}${x.status === '已发出' ? ` · ${t('dutyConfirmed')} ${x.confirmed}/${x.count}` : ''}</div></span>${chev}</button>`).join('') || `<div class="empty">${t('dutyLeadNone')}</div>`}</div>
+      <div class="hint" style="margin:0 16px 16px">${t('dutyHint')}</div>` : '';
+    el.innerHTML = `<h3 class="sec">${t('dutyMine')}</h3>${mine ? `<div class="list">${mine}</div>` : `<div class="empty">${t('dutyNone')}</div>`}${lead}`;
+  }).catch(e => { const el = $('#dutyBody'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+FN.dutyConfirm = async id => { try { await api('dutyConfirm', { id }); toast('🙏 ' + t('dutyConfirmed')); render(); } catch (e) { toast(errMsg(e)); } };
+
+/* ---------- 组长：排班表单 ---------- */
+FN.dutyForm = async id => {
+  openSheet(id ? t('dutyT') : t('dutyNew').replace('+ ', ''), loader);
+  let meta, r = { date: '', title: '', activityId: '', note: '', status: '草稿', items: [] };
+  try { [meta, r] = await Promise.all([api('dutyMeta'), id ? api('dutyGet', { id }) : Promise.resolve(r)]); } catch (e) { return sheetErr(e); }
+  S.dutyMeta = meta; S.dutyCur = r;
+  const memLabel = p => `${p.name}（${p.id}）`;
+  const rows = r.items.length ? r.items : [{}, {}, {}];
+  const rowHtml = (x, i) => `<div class="drow" data-i="${i}"><div class="dn">${i + 1}</div><div class="dgrid">
+      <input name="place" list="dlPlace" placeholder="${esc(t('dutyPlace'))}" value="${esc(x.place || '')}">
+      <input name="task" list="dlTask" placeholder="${esc(t('dutyTask'))}" value="${esc(x.task || '')}">
+      <input name="who" list="dlWho" placeholder="${esc(t('dutyWho'))}：${esc(t('dutyWhoPh'))}" value="${x.memberId ? esc(memLabel({ id: x.memberId, name: x.name })) : ''}">
+      <input name="rnote" placeholder="${esc(t('dutyRowNote'))}" value="${esc(x.note || '')}"></div>
+      <div class="dside">${x.memberId && r.status === '已发出' ? `<span class="tag ${x.confirmed ? 'ok' : ''}" style="margin:0">${x.confirmed ? t('dutyConfirmed') : t('dutyWait')}</span>` : ''}<button type="button" class="iconbtn" data-drm="${i}">✕</button></div></div>`;
+  const b = $('#sheetBody'); if (!b) return;
+  b.innerHTML = `<form id="dutyF">
+    <datalist id="dlPlace">${meta.places.map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+    <datalist id="dlTask">${meta.tasks.map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+    <datalist id="dlWho">${meta.members.map(p => `<option value="${esc(memLabel(p))}">${esc(p.branch)} · ${esc(p.level)}</option>`).join('')}</datalist>
+    <label>${t('dutyEvent')}</label><select name="ev"><option value="">${t('dutyEvNone')}</option>${meta.events.map(e => `<option value="${esc(e.id)}" data-d="${esc(e.date)}" data-t="${esc(e.title)}" ${e.id === r.activityId ? 'selected' : ''}>${esc(dmy(e.date))}${e.lunar ? '（' + esc(e.lunar) + '）' : ''} ${esc(e.title)}</option>`).join('')}</select>
+    <div class="row2"><div><label>${t('dutyDate')}</label><input type="date" name="date" required value="${esc(r.date)}"></div><div><label>${t('dutyTitle')}</label><input name="title" value="${esc(r.title)}"></div></div>
+    <div class="am" id="dLun" style="margin-top:4px"></div>
+    <label>${t('dutyNote')}</label><textarea name="note" rows="2">${esc(r.note)}</textarea>
+    <div class="sec2">${t('dutyRows')}</div><div id="drows">${rows.map(rowHtml).join('')}</div>
+    <button type="button" class="btn ghost block" id="dAdd">${t('dutyAddRow')}</button>
+    <div class="err" id="dErr"></div>
+    <button class="btn block" style="margin-top:12px" data-mode="send">${r.status === '已发出' ? t('dutyResend') : t('dutySend')}</button>
+    <div class="row2" style="margin-top:8px"><button class="btn ghost" data-mode="save">${t('dutySave')}</button><button type="button" class="btn ghost" id="dPrint">${t('dutyPrint')}</button></div>
+    ${id ? `<button type="button" class="btn ghost block" id="dDel" style="margin-top:8px;color:var(--red)">${t('dutyDel')}</button>` : ''}</form>`;
+  const f = $('#dutyF');
+  const lun = () => { $('#dLun').textContent = f.date.value && lunarText(f.date.value) ? `${wkday(f.date.value)} · ${t('lunarIs')} ${lunarText(f.date.value)}` : ''; };
+  f.date.addEventListener('change', lun); lun();
+  f.ev.onchange = () => { const o = f.ev.selectedOptions[0]; if (o && o.dataset.d) { f.date.value = o.dataset.d; if (!f.title.value) f.title.value = o.dataset.t + ' 感恩生'; lun(); } };
+  $('#dAdd').onclick = () => { const n = f.querySelectorAll('.drow').length; $('#drows').insertAdjacentHTML('beforeend', rowHtml({}, n)); };
+  $('#drows').onclick = e => { const x = e.target.closest('[data-drm]'); if (!x) return; x.closest('.drow').remove(); f.querySelectorAll('.drow .dn').forEach((d, i) => d.textContent = i + 1); };
+  const collect = () => {
+    const byLabel = {}; meta.members.forEach(p => { byLabel[memLabel(p)] = p.id; byLabel[p.id] = p.id; byLabel[p.name] = byLabel[p.name] === undefined ? p.id : null; });
+    let bad = '';
+    const items = [...f.querySelectorAll('.drow')].map(d => {
+      const w = d.querySelector('[name=who]').value.trim(), mid = w ? byLabel[w] || (w.match(/（(\d+)）/) || [])[1] || '' : '';
+      if (w && !mid) bad = w;
+      return { place: d.querySelector('[name=place]').value.trim(), task: d.querySelector('[name=task]').value.trim(), memberId: mid, note: d.querySelector('[name=rnote]').value.trim() };
+    });
+    if (bad) throw new Error('DUTY_WHO:' + bad);
+    return { id: r.id || id || '', date: f.date.value, title: f.title.value, activityId: f.ev.value, note: f.note.value, items };
+  };
+  f.querySelectorAll('[data-mode]').forEach(x => x.addEventListener('click', () => { f._mode = x.dataset.mode; }));
+  f.onsubmit = async e => {
+    e.preventDefault(); const mode = f._mode || (e.submitter && e.submitter.dataset.mode) || 'save'; f._mode = ''; const btns = f.querySelectorAll('button'); btns.forEach(x => x.disabled = true);
+    try {
+      const data = collect(); const rid = await api('dutySave', data); r.id = rid;
+      if (mode === 'send') { const n = await api('dutySend', { id: rid }); toast('✅ ' + fill(t('dutySentN'), { n })); } else toast(t('saved'));
+      closeSheet(); S.tab = 'duty'; render();
+    } catch (err) {
+      $('#dErr').textContent = /^DUTY_WHO:/.test(err.message || '') ? `${t('dutyUnknown')}：${err.message.slice(9)}` : errMsg(err); btns.forEach(x => x.disabled = false);
+    }
+  };
+  $('#dPrint').onclick = () => { try { const d = collect(); const names = {}; meta.members.forEach(p => names[p.id] = p);
+      dutyPrintHtml(Object.assign({}, r, d, { leader: r.leader || S.me.name, items: d.items.map((x, i) => Object.assign({}, x, { name: (names[x.memberId] || {}).name || '', phone: (names[x.memberId] || {}).phone || '', confirmed: (r.items[i] || {}).confirmed && (r.items[i] || {}).memberId === x.memberId })) })); }
+    catch (err) { $('#dErr').textContent = errMsg(err); } };
+  if (id) $('#dDel').onclick = async () => { if (!confirm(t('confirmDel'))) return; try { await api('dutyDelete', { id }); closeSheet(); toast(t('done')); render(); } catch (err) { toast(errMsg(err)); } };
+};
+function dutyPrintHtml(r) {
+  const lun = lunarText(r.date);
+  let h = phead(r.title || t('dutyT'), `${esc(dmy(r.date))} ${esc(wkday(r.date))}${lun ? ' · ' + t('lunarIs') + ' ' + esc(lun) : ''} · ${t('dutyLeader')}：${esc(r.leader || '')}`);
+  if (r.note) h += `<div class="psum">${esc(r.note)}</div>`;
+  const ph = {}; ((S.dutyMeta || {}).members || []).forEach(p => ph[p.id] = p);
+  h += ptable([t('pr_no'), t('dutyPlace'), t('dutyTask'), t('dutyWho'), 'ID', t('phone'), t('dutyRowNote'), t('pr_sign')],
+    r.items.filter(x => x.place || x.task || x.memberId || x.note).map(x => [x.place, x.task, x.name || (x.memberId ? '' : ''), x.memberId, x.phone || '', x.note, x.confirmed ? '✓' : '']));
+  openPrint(h + pfoot());
+}
+FN.dutyPrint = async id => {
+  const x = ((S.duties || {}).mine || []).concat((S.duties || {}).lead || []).find(k => k.id === id);
+  try { dutyPrintHtml(x && x.items ? x : await api('dutyGet', { id })); } catch (e) { toast(errMsg(e)); }
+};
+
+/* ---------- 管理员：成员表单「设为组长」 ---------- */
+const _memberForm13 = FN.memberForm;
+FN.memberForm = async id => {
+  await _memberForm13(id);
+  const x = id ? (S.aMembers || []).find(k => k.id === id) || {} : {};
+  const iv = setInterval(() => { const f = $('#ff'); if (!f || !f.admin) return; clearInterval(iv); if (f.leader) return;
+    f.admin.closest('label').insertAdjacentHTML('afterend', `<label class="chip" style="margin-top:10px"><input type="checkbox" name="leader" ${x.leader ? 'checked' : ''}> 🙏 ${t('isLeaderF')}</label>`); }, 50);
+  setTimeout(() => clearInterval(iv), 3000);
+};
+const _api13 = api;
+api = async function (action, data) {
+  if (action === 'adminSaveMember' && $('#ff') && $('#ff').leader) data = Object.assign({}, data, { leader: $('#ff').leader.checked });
+  return _api13(action, data);
+};
+
+/* ---------- 演示资料 ---------- */
+(() => {
+  DM.me.isLeader = true;
+  const td = localDate(), ad = n => { const x = new Date(td + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  const ev = DM.acts.find(a => /太上老君/.test(a.title)) || {};
+  DM2.dutyMembers = [{ id: '100001', name: '陳道明', branch: '北海 Butterworth', level: '弟子' }, { id: '100002', name: '林妙音', branch: '北海 Butterworth', level: '学员' },
+    { id: '100003', name: '黃善信', branch: '檳城 Penang', level: '信众' }, { id: '100004', name: '張慧心', branch: '北海 Butterworth', level: '弟子' },
+    { id: '100005', name: '李福安', branch: '北海 Butterworth', level: '学员' }, { id: '100006', name: '吳善慈', branch: '檳城 Penang', level: '学员' }];
+  const P = { '100001': '0123456789', '100002': '0167788990', '100003': '0198765432', '100004': '0124455667', '100005': '0175566778', '100006': '0136677889' };
+  const it = (place, task, mid, ok, note) => ({ place, task, memberId: mid || '', name: mid ? (DM2.dutyMembers.find(p => p.id === mid) || {}).name : '', phone: P[mid] || '', confirmed: !!ok, note: note || '' });
+  DM2.rosters = [
+    { id: 'D1', date: ev.date || ad(28), title: (ev.title || '太上老君寶誕') + ' 感恩生', activityId: ev.id || '', leaderId: '100001', leader: '陳道明', status: '已发出', note: '请提早 30 分钟到，穿白色上衣。', sentAt: td,
+      items: [it('大殿', '擦供桌、摆供品', '100002', 1), it('大殿', '摆蒲团', '100005', 0), it('门口', '签到台', '100001', 1, '带笔'), it('厨房', '洗碗', '100006', 0), it('停车场', '指挥停车', '', 0)] },
+    { id: 'D2', date: ad(7), title: '星期六 氣功班 感恩生', activityId: '', leaderId: '100001', leader: '陳道明', status: '草稿', note: '', sentAt: '',
+      items: [it('', '', ''), it('', '', ''), it('', '', '')] }];
+  DM2.rosters.forEach(r => { r.count = r.items.filter(x => x.memberId).length; r.confirmed = r.items.filter(x => x.memberId && x.confirmed).length; });
+})();
+const _demo13 = demo2;
+demo2 = function (action, d) {
+  const R = DM2.rosters, me = DM.me.id;
+  const calc = r => { r.count = r.items.filter(x => x.memberId).length; r.confirmed = r.items.filter(x => x.memberId && x.confirmed).length; return r; };
+  switch (action) {
+    case 'duties': return { mine: R.filter(r => r.status === '已发出').map(r => Object.assign({}, r, { my: r.items.filter(x => x.memberId === me) })).filter(r => r.my.length), lead: R.slice(), isLeader: true };
+    case 'dutyMeta': { const u = a => a.filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i);
+      return { places: u(R.flatMap(r => r.items.map(x => x.place))), tasks: u(R.flatMap(r => r.items.map(x => x.task))), members: DM2.dutyMembers, events: DM2.pickups || [] }; }
+    case 'dutyGet': return JSON.parse(JSON.stringify(R.find(r => r.id === d.id)));
+    case 'dutySave': { let r = R.find(x => x.id === d.id); const nm = {}; DM2.dutyMembers.forEach(p => nm[p.id] = p.name);
+      const items = d.items.filter(x => x.place || x.task || x.memberId || x.note).map(x => ({ place: x.place, task: x.task, memberId: x.memberId, name: nm[x.memberId] || '', phone: '', confirmed: false, note: x.note }));
+      if (r) Object.assign(r, { date: d.date, title: d.title || r.title, activityId: d.activityId, note: d.note, items });
+      else { r = { id: 'D' + Date.now(), date: d.date, title: d.title || '感恩生', activityId: d.activityId, leaderId: me, leader: DM.me.name, status: '草稿', note: d.note, items }; R.unshift(r); }
+      calc(r); return r.id; }
+    case 'dutySend': { const r = R.find(x => x.id === d.id); r.status = '已发出'; return new Set(r.items.filter(x => x.memberId).map(x => x.memberId)).size; }
+    case 'dutyDelete': DM2.rosters = R.filter(x => x.id !== d.id); return true;
+    case 'dutyConfirm': { const r = R.find(x => x.id === d.id); r.items.forEach(x => { if (x.memberId === me) x.confirmed = true; }); calc(r); return true; }
+  }
+  return _demo13(action, d);
 };
 
 /* ---------- 启动 ---------- */
