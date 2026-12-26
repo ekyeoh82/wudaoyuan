@@ -326,6 +326,14 @@ header.top .bell .nb,.nb2{position:absolute;top:-4px;right:-4px;min-width:17px;h
 .jdot{width:14px;height:14px;border-radius:50%;background:#e6d8b0;flex:none;margin-top:3px}
 .jdot.on{background:var(--gold)}
 .jdot.now{background:var(--red)}
+.iosbanner{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);margin:10px 16px 0;padding:12px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#0a7aff,#3d9bff);color:#fff;font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(10,122,255,.25)}
+.login .iosbanner{width:100%;margin:10px 0 0}
+.iosbanner span{font-size:22px}
+.iosstep{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #ecdcae}
+.iosstep:last-of-type{border-bottom:0}
+.iosstep .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.iosstep b{font-size:15.5px}
+.iosfig{width:100%;max-width:260px;display:block;margin:8px auto 0}
 </style>
 </head>
 <body>
@@ -3568,6 +3576,101 @@ demo2 = function (action, d) {
   if (action === 'adminCourseRoster' && r && r.students) { r.students.forEach((s, i) => { if (i === 2) s.leave = '出差'; }); }
   if (action === 'courseRecord' && Array.isArray(r)) r.forEach((x, i) => { if (!x.attended && i === 2) x.leave = true; });
   return r;
+};
+
+
+/* ================= v12：iPhone 安装教学 · 密码统一设定 · 登录页提示 ================= */
+Object.assign(I18N.zh, {
+  err_PW_LOCKED: '密码由院方统一设定，不能自己修改；忘记密码请联络管理员', err_TOO_MANY: '密码错误太多次，请 15 分钟后再试', err_PW_SHORT: '新密码至少 4 位',
+  pwNewHint: '密码（不填 = 电话号码最后 4 位）',
+  iosT: 'iPhone 安装教学', iosBanner: '📲 iPhone 安装教学（一步一步）', iosNotSafari: '请用 Safari 打开这个网址才能安装', iosCopy: '复制网址', iosCopied: '网址已复制，请打开 Safari，按网址栏贴上',
+  iosS1: '按屏幕最下面的「分享」按钮', iosS1b: '新版 iPhone（iOS 26）：先按右下角「⋯」，再按「分享」', iosS1c: '看不到按钮？轻点一下屏幕最下方，工具栏就会出现',
+  iosS2: '往上滑，找到并按「添加到主屏幕」', iosS2b: '列表里没有？拉到最下面按「编辑操作」，把它加进来',
+  iosS3: '右上角按「添加」', iosS3b: '如果有「以网页 App 打开」开关，请保持打开',
+  iosS4: '回到主屏幕，按「悟道院」图标打开，以后就像普通 App 一样用', iosWa: '在 WhatsApp 里打开的？先按右下角的指南针 🧭 图标，改用 Safari 打开',
+  iosDone: '我装好了', share: '分享', addHome: '添加到主屏幕', add: '添加',
+});
+Object.assign(I18N.en, {
+  err_PW_LOCKED: 'Passwords are set by the admin. Contact an admin if you forgot yours.', err_TOO_MANY: 'Too many wrong passwords. Try again in 15 minutes.', err_PW_SHORT: 'Min 4 characters',
+  pwNewHint: 'Password (blank = last 4 digits of phone)',
+  iosT: 'Install on iPhone', iosBanner: '📲 How to install on iPhone (step by step)', iosNotSafari: 'Open this link in Safari to install', iosCopy: 'Copy link', iosCopied: 'Link copied. Open Safari and paste it in the address bar.',
+  iosS1: 'Tap the Share button at the bottom of the screen', iosS1b: 'Newer iPhones (iOS 26): tap “⋯” at the bottom right first, then Share', iosS1c: 'No toolbar? Tap the very bottom of the screen to show it',
+  iosS2: 'Scroll up and tap “Add to Home Screen”', iosS2b: 'Not in the list? Scroll to the bottom, tap “Edit Actions” and add it',
+  iosS3: 'Tap “Add” at the top right', iosS3b: 'If you see “Open as Web App”, keep it on',
+  iosS4: 'Go to the Home Screen and tap the 悟道院 icon. It works like a normal app from now on.', iosWa: 'Opened inside WhatsApp? Tap the compass 🧭 icon at the bottom right to open in Safari first',
+  iosDone: 'Done', share: 'Share', addHome: 'Add to Home Screen', add: 'Add',
+});
+
+/* ---------- iPhone 安装 ---------- */
+const UA = navigator.userAgent;
+const isIOSDev = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIOSOtherBrowser = isIOSDev && /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\/|MicroMessenger|GSA\//i.test(UA);
+const svgPhone = inner => `<svg viewBox="0 0 200 150" class="iosfig" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="4" width="120" height="142" rx="16" fill="#fff" stroke="#c9b27a" stroke-width="2"/>${inner}</svg>`;
+const FIG1 = svgPhone(`<rect x="48" y="14" width="104" height="14" rx="7" fill="#f2f2f5"/><text x="100" y="24.5" font-size="8" text-anchor="middle" fill="#888">ekyeoh82.github.io</text>
+  <rect x="48" y="34" width="104" height="80" rx="6" fill="#fff6d8"/><text x="100" y="78" font-size="10" text-anchor="middle" fill="#a06a00">修真悟道院</text>
+  <rect x="40" y="120" width="120" height="26" fill="#f7f7f9"/><path d="M58 133h8M64 129l-4 4 4 4" stroke="#999" stroke-width="2" fill="none"/>
+  <g transform="translate(100 133)"><circle r="11" fill="#e8b018" opacity=".25"><animate attributeName="r" values="9;13;9" dur="1.4s" repeatCount="indefinite"/></circle>
+  <path d="M-5 -1v7h10v-7M0 -7v9M-3.5 -4L0 -7.5 3.5 -4" stroke="#0a7aff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+  <path d="M128 130h12M128 136h12" stroke="#999" stroke-width="2"/><text x="146" y="137" font-size="11" fill="#999">⋯</text>`);
+const FIG2 = svgPhone(`<rect x="44" y="40" width="112" height="104" rx="10" fill="#f2f2f5"/>
+  <rect x="50" y="48" width="100" height="16" rx="4" fill="#fff"/><text x="58" y="59" font-size="8" fill="#333">${esc(t('share'))} …</text>
+  <rect x="50" y="70" width="100" height="18" rx="4" fill="#fff" stroke="#e8b018" stroke-width="2"><animate attributeName="stroke-opacity" values="1;.3;1" dur="1.2s" repeatCount="indefinite"/></rect>
+  <text x="58" y="82" font-size="8.5" fill="#000" font-weight="bold">${esc(t('addHome'))}</text><rect x="134" y="73" width="11" height="11" rx="2.5" fill="none" stroke="#333" stroke-width="1.3"/><path d="M139.5 75.5v6M136.5 78.5h6" stroke="#333" stroke-width="1.3"/>
+  <rect x="50" y="94" width="100" height="16" rx="4" fill="#fff"/><rect x="50" y="114" width="100" height="16" rx="4" fill="#fff"/>`);
+const FIG3 = svgPhone(`<rect x="48" y="14" width="104" height="18" fill="#f7f7f9"/><text x="56" y="26" font-size="8" fill="#0a7aff">取消</text>
+  <text x="124" y="26" font-size="9" fill="#0a7aff" font-weight="bold">${esc(t('add'))}</text><circle cx="135" cy="23" r="10" fill="none" stroke="#e8b018" stroke-width="2"><animate attributeName="r" values="9;12;9" dur="1.4s" repeatCount="indefinite"/></circle>
+  <image href="icons/icon-192.png" x="56" y="42" width="26" height="26"/><text x="88" y="59" font-size="9" fill="#333">悟道院</text>`);
+const FIG4 = svgPhone(`<rect x="44" y="10" width="112" height="132" rx="12" fill="#3b6ea8"/>
+  ${[0, 1, 2, 3].map(i => `<rect x="${54 + i * 25}" y="22" width="18" height="18" rx="5" fill="rgba(255,255,255,.55)"/>`).join('')}
+  ${[0, 1, 2].map(i => `<rect x="${54 + i * 25}" y="50" width="18" height="18" rx="5" fill="rgba(255,255,255,.55)"/>`).join('')}
+  <image href="icons/icon-192.png" x="129" y="50" width="18" height="18"/><circle cx="138" cy="59" r="13" fill="none" stroke="#ffd54a" stroke-width="2"><animate attributeName="r" values="11;14;11" dur="1.4s" repeatCount="indefinite"/></circle>
+  <text x="138" y="78" font-size="6.5" fill="#fff" text-anchor="middle">悟道院</text>`);
+function iosGuideHtml() {
+  if (isIOSOtherBrowser) return `<div class="iosstep"><div class="n">!</div><div><b>${t('iosNotSafari')}</b><div class="am">${t('iosWa')}</div>
+    <button class="btn block" style="margin-top:10px" data-fn="iosCopy">📋 ${t('iosCopy')}</button></div></div>`;
+  const step = (n, fig, a, b, c) => `<div class="iosstep"><div class="n">${n}</div><div style="flex:1"><b>${a}</b>${b ? `<div class="am">${b}</div>` : ''}${c ? `<div class="am">${c}</div>` : ''}${fig}</div></div>`;
+  return `<div class="hint" style="margin-bottom:8px">💡 ${t('iosWa')}</div>
+    ${step(1, FIG1, t('iosS1'), t('iosS1b'), t('iosS1c'))}${step(2, FIG2, t('iosS2'), t('iosS2b'))}${step(3, FIG3, t('iosS3'), t('iosS3b'))}${step(4, FIG4, t('iosS4'))}
+    <button class="btn block" data-fn="iosDone">✓ ${t('iosDone')}</button>`;
+}
+FN.iosGuide = () => openSheet(t('iosT'), iosGuideHtml());
+FN.iosDone = () => { ls('iosSeen', '1'); closeSheet(); };
+FN.iosCopy = async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast(t('iosCopied')); } catch (e) { prompt(t('iosCopy'), location.href.split('#')[0]); } };
+installBanner = function () {
+  if (isStandalone()) return '<div id="inst"></div>';
+  if (isIOSDev) return `<div id="inst"><button class="iosbanner" data-fn="iosGuide">${isIOSOtherBrowser ? '🧭 ' + t('iosNotSafari') : t('iosBanner')}<span>›</span></button></div>`;
+  if (ls('hideInstall') || !deferredPrompt) return '<div id="inst"></div>';
+  return `<div id="inst"><div class="install">${ICON.dl}<div class="t"><b>${t('install')}</b><div class="sub" style="color:var(--muted)">${t('installTip')}</div></div>
+    <button class="btn" data-act="install">${t('installBtn')}</button><button class="x" data-act="hideInstall">×</button></div></div>`;
+};
+ACTIONS.install = () => { if (isIOSDev) FN.iosGuide(); else doInstall(); };
+/* 首页也显示（没安装的 iPhone 用户） */
+const _homeView12 = homeView;
+homeView = function () {
+  _homeView12();
+  if (isIOSDev && !isStandalone() && !$('#inst')) { const top = document.querySelector('#app header.top'); if (top) top.insertAdjacentHTML('afterend', installBanner()); }
+};
+
+/* ---------- 登录页：提示文字 + 第一次在 iPhone 自动弹出安装教学 ---------- */
+const _loginView12 = loginView;
+loginView = function () {
+  _loginView12();
+  api('applyMeta').then(m => { const e = $('#lerr'); if (m && m.hint && e && !e.textContent) e.insertAdjacentHTML('beforebegin', `<div class="hint" style="margin-top:8px">ℹ️ ${esc(m.hint)}</div>`); }).catch(() => {});
+  if (isIOSDev && !isStandalone() && !ls('iosSeen')) setTimeout(() => { if (!$('#mask') && !S.token) FN.iosGuide(); }, 1200);
+};
+
+/* ---------- 密码由院方统一设定：会员看不到「修改密码」 ---------- */
+const _meView12 = meView;
+meView = function () {
+  _meView12();
+  if (S.me.pwLocked) { const b = document.querySelector('#app [data-act="pw"]'); if (b) b.remove(); }
+};
+const _memberForm12 = FN.memberForm;
+FN.memberForm = async id => {
+  await _memberForm12(id);
+  if (id) return;
+  const f = $('#ff'); if (!f || !f.pw) return;
+  f.pw.required = false; const lb = f.pw.previousElementSibling; if (lb) lb.textContent = t('pwNewHint');
 };
 
 /* ---------- 启动 ---------- */
