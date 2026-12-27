@@ -4697,7 +4697,7 @@ FN.printMeals = () => {
 
 /* ---------- 样式 ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
-.gi{position:relative}.gnb{position:absolute;top:2px;right:14px}
+.gi{position:relative}.gnb{position:absolute;top:0;left:calc(50% + 14px);right:auto;width:auto}.gnb[hidden]{display:none!important}
 .bill{gap:10px;cursor:pointer}.bill input{width:20px;height:20px;flex:none}
 .paybar{position:sticky;bottom:84px;margin:10px 16px;background:#3A1F04;color:#FFF8E6;border-radius:16px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.paybar b{color:#FBE7A6}
 .payinfo{background:#FBE7A6;border-radius:14px;padding:12px;margin-bottom:12px}.pinf{display:flex;align-items:center;gap:8px;padding:4px 0}.pinf span{color:#6B4A1F;font-size:13px;min-width:70px}.pinf b{flex:1;word-break:break-all}
