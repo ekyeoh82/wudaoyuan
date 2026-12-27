@@ -1454,11 +1454,11 @@ function aCourses() {
     { id: 'M2', time: localDate() + ' 08:30', title: '今日法会注意事项 🙏', body: '药师佛圣诞法会 9:00 开始，请提早 15 分钟入场。到达大殿后，请在 App 按「现场签到」领取积分。', image: 'icons/icon-512.png', attachId: '', attachName: '', link: '', branches: '', levels: '', pinned: true },
     { id: 'M1', time: add(-1) + ' 20:00', title: '佛学初级班 · 第 5 堂讲义', body: '讲义已放在「资料 → 课程讲义」。', image: '', attachId: 'icons/icon-192.png', attachName: '第5堂讲义.pdf', link: '', branches: '', levels: '学员', pinned: false },
   ];
-  DM2.folders = [{ id: 'F1', name: '课程讲义', branches: '', levels: '学员,弟子', order: 1 }, { id: 'F2', name: '法会仪轨', branches: '', levels: '', order: 2 }];
+  DM2.folders = [{ id: 'F1', name: '课程讲义', branches: '', levels: '学员,道子', order: 1 }, { id: 'F2', name: '法会仪轨', branches: '', levels: '', order: 2 }];
   DM2.files = [{ id: 'icons/icon-512.png', folderId: 'F1', name: '第5堂讲义.pdf', mime: 'application/pdf', size: 645000, time: add(-1) + ' 20:00' },
     { id: 'icons/icon-192.png', folderId: 'F2', name: '药师法会仪轨.pdf', mime: 'application/pdf', size: 1320000, time: add(-3) + ' 15:02' }];
   DM2.members = [{ id: '100001', name: '陈慧明', phone: '0123456789', branch: '总院', level: '学员', points: 360, status: '有效', admin: true },
-    { id: '100002', name: '林妙音', phone: '0167788990', branch: '总院', level: '弟子', points: 520, status: '有效', admin: false },
+    { id: '100002', name: '林妙音', phone: '0167788990', branch: '总院', level: '道子', points: 520, status: '有效', admin: false },
     { id: '100003', name: '黄居士', phone: '0198765432', branch: '北海分院', level: '信众', points: 90, status: '有效', admin: false }];
   DM2.courses = [
     { id: 'C1', name: '佛学初级班', cls: '周六上午班', teacher: '慧觉法师', schedule: '每周六 9:00–11:00', start: add(-35), end: add(60), location: '讲堂', hasGeo: true, lat: 5.4141, lng: 100.3288, quota: 40, desc: '认识佛法基础：三宝、四圣谛、八正道。', status: '上课中', levels: '学员', branches: '', points: 10, image: '', count: 28, lessons: 5, enrolled: true, attended: 4, todayDone: false },
@@ -1479,7 +1479,7 @@ demo2 = function (action, d) {
     case 'adminCourseRoster': return { date: d.date, lessons: 5, students: DM2.members.map((m, i) => ({ memberId: m.id, name: m.name, phone: m.phone, branch: m.branch, level: m.level, present: i < 2, attended: 4 - i })) };
     case 'adminMarkClass': return d.attended ? 10 : 0;
     case 'adminRegistrants': return DM2.members.map((m, i) => ({ memberId: m.id, name: m.name, phone: m.phone, branch: m.branch, time: '', attended: i === 0, people: [3, 1, 2][i], blessing: ['陈慧明\n陈太太', '', '黄家合家'][i], memorial: ['', '先父 林公', ''][i], note: '' }));
-    case 'adminMeta': return { branches: ['总院', '北海分院'], levels: ['学员', '信众', '弟子', '会员'], memberCount: 3 };
+    case 'adminMeta': return { branches: ['总院', '北海分院'], levels: ['学员', '信众', '道子', '会员'], memberCount: 3 };
     default: return _demo2(action, d);
   }
 };
@@ -1827,8 +1827,8 @@ courseCard = function (c, admin) {
 
 /* ---------- 演示资料（修真悟道院 2027 活动表） ---------- */
 (() => {
-  DM.me.name = '陳道明'; DM.me.branch = '北海 Butterworth'; DM.me.level = '弟子'; DM.me.points = 380;
-  const NOTICE = '大家好！善喜美滿丙午年十二月十六日（23-01-2027），星期六，是太上老君寶誕，屆時道場會有以下活動：\n\n2:30pm–4:00pm\n（甲）上供太上老君\n（乙）超度地獄門法會\n（丙）歷代祖先/其他親屬/朋友超度法會\n（丁）上供地球媽媽\n\n4:30pm–6:00pm\n（戊）善信生日祈福\n\n所有手機和智能手錶不准帶入道場。所有欲出席的弟子請茹素三天；請帶上太上清天童護命妙經和佛說佛名經（如有）。\n\n穿著要求：穿暴露衣服或者黑色衣服或者短褲的都不准進入道場。\n\n地點：8, Persiaran Bawal, Taman Kimsar, 13700 Perai.';
+  DM.me.name = '陳道明'; DM.me.branch = '北海 Butterworth'; DM.me.level = '道子'; DM.me.points = 380;
+  const NOTICE = '大家好！善喜美滿丙午年十二月十六日（23-01-2027），星期六，是太上老君寶誕，屆時道場會有以下活動：\n\n2:30pm–4:00pm\n（甲）上供太上老君\n（乙）超度地獄門法會\n（丙）歷代祖先/其他親屬/朋友超度法會\n（丁）上供地球媽媽\n\n4:30pm–6:00pm\n（戊）善信生日祈福\n\n所有手機和智能手錶不准帶入道場。所有欲出席的道子請茹素三天；請帶上太上清天童護命妙經和佛說佛名經（如有）。\n\n穿著要求：穿暴露衣服或者黑色衣服或者短褲的都不准進入道場。\n\n地點：8, Persiaran Bawal, Taman Kimsar, 13700 Perai.';
   const E = (o) => Object.assign({ quota: 0, count: 0, people: 0, points: 20, registered: false, attended: false, status: '开放', hostId: '', desc: '', items: '', shuwen: '', priceDu: 0, priceSw: 0, deadline: '', myFee: 0, paid: false, myPeople: 0 }, o);
   DM.acts = [
     E({ id: 'A1', type: '活動', title: '上課/冤親債主', en: 'QiGong Class / Karmic Creditors prayer', lunar: '十一月廿五', date: '2027-01-02', time: '11:00am-3:30pm', location: '#8 北海 Butterworth', count: 18, people: 18, points: 10 }),
@@ -1848,7 +1848,7 @@ courseCard = function (c, admin) {
     { id: 'M2', time: localDate() + ' 09:00', title: '太上老君寶誕 23-01-2027 開始報名 🙏', body: '超度歷代祖先 / 親屬朋友每一門 RM50，善信生日祈福（20–26 Jan 生日者）也可在 App 報名。\n截止日期：20-01-2027 5:00pm。\n請到「法會活動」按「報名」。', image: 'icons/icon-512.png', attachId: 'icons/icon-192.png', attachName: '太上老君寶誕 - 12-16 丙午.pdf', link: '', branches: '', levels: '', pinned: true },
     { id: 'M1', time: '2026-12-10 18:00', title: '2027 丁未年活動表已出爐', body: '法會、供養護法、上課 / 冤親債主的全年日期已放在「资料 → 2027 活動表」。', image: '', attachId: '', attachName: '', link: '', branches: '', levels: '', pinned: false },
   ];
-  DM2.folders = [{ id: 'F1', name: '2027 活動表', branches: '', levels: '', order: 1 }, { id: 'F2', name: '疏文', branches: '', levels: '弟子,学员', order: 2 }, { id: 'F3', name: '經文', branches: '', levels: '', order: 3 }];
+  DM2.folders = [{ id: 'F1', name: '2027 活動表', branches: '', levels: '', order: 1 }, { id: 'F2', name: '疏文', branches: '', levels: '道子,学员', order: 2 }, { id: 'F3', name: '經文', branches: '', levels: '', order: 3 }];
   DM2.files = [
     { id: 'icons/icon-512.png', folderId: 'F1', name: '修真悟道院 - 法會 Dharma Assembly - 2027.pdf', mime: 'application/pdf', size: 475202, time: '2026-12-10 17:58' },
     { id: 'icons/icon-512.png', folderId: 'F1', name: '修真悟道院 - 活動 EVENTS - 2027.pdf', mime: 'application/pdf', size: 537870, time: '2026-12-10 17:59' },
@@ -1857,7 +1857,7 @@ courseCard = function (c, admin) {
     { id: 'icons/icon-192.png', folderId: 'F2', name: '太上老君寶誕 - 文昌科甲疏文.pdf', mime: 'application/pdf', size: 270639, time: '2026-12-16 15:10' },
     { id: 'icons/icon-192.png', folderId: 'F2', name: '太上老君寶誕 - 求醫治病疏文.pdf', mime: 'application/pdf', size: 282447, time: '2026-12-16 15:09' },
   ];
-  DM2.members = [{ id: '100001', name: '陳道明', phone: '0123456789', branch: '北海 Butterworth', level: '弟子', points: 380, status: '有效', admin: true },
+  DM2.members = [{ id: '100001', name: '陳道明', phone: '0123456789', branch: '北海 Butterworth', level: '道子', points: 380, status: '有效', admin: true },
     { id: '100002', name: '林妙音', phone: '0167788990', branch: '北海 Butterworth', level: '学员', points: 220, status: '有效', admin: false },
     { id: '100003', name: '黃善信', phone: '0198765432', branch: '檳城 Penang', level: '信众', points: 90, status: '有效', admin: false }];
   DM2.courses = [
@@ -1883,7 +1883,7 @@ demo2 = function (action, d) {
       { time: localDate() + ' 11:05', memberId: '100002', name: '林妙音', type: '上课签到', address: '8, Persiaran Bawal, Taman Kimsar, 13700 Perai', place: '氣功班 / 冤親債主', note: '', map: 'https://maps.google.com/?q=5.39,100.39', inRange: '', acc: 9 },
       { time: localDate() + ' 11:32', memberId: '100003', name: '黃善信', type: '活动签到', address: 'George Town, Penang', place: '供養護法', note: '', map: 'https://maps.google.com/?q=5.41,100.33', inRange: '', acc: 15 },
     ].concat(DM.recs.map(r => Object.assign({ memberId: DM.me.id, name: DM.me.name }, r)));
-    case 'adminMeta': return { branches: ['北海 Butterworth', '檳城 Penang'], levels: ['学员', '信众', '弟子', '会员'], memberCount: 3 };
+    case 'adminMeta': return { branches: ['北海 Butterworth', '檳城 Penang'], levels: ['学员', '信众', '道子', '会员'], memberCount: 3 };
     case 'adminRegistrants': return [
       { memberId: '100001', name: '陳道明', phone: '0123456789', branch: '北海 Butterworth', people: 2, attended: false, fee: 100, paid: false, note: '', form: { shuwen: [{ type: '求財', names: ['陳道明'] }, { type: '文昌科甲', names: ['陳小明'] }], ancestors: [{ surname: '陳', living: '陳道明' }], relatives: [{ deceased: '林阿梅', living: '陳道明' }], birthdays: [] } },
       { memberId: '100002', name: '林妙音', phone: '0167788990', branch: '北海 Butterworth', people: 1, attended: false, fee: 50, paid: true, note: '', form: { shuwen: [{ type: '祈家庭美好', names: ['林妙音', '林家合家'] }], ancestors: [{ surname: '林', living: '林大海' }], relatives: [], birthdays: [{ name: '林妙音', birthday: '農曆十二月十五' }] } },
@@ -2119,7 +2119,7 @@ FN.videoForm = async () => {
 (() => {
   DM2.videos = [
     { id: 'V1', time: '2026-12-20 20:00', title: '九皇大帝寶誕法會花絮', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', desc: '（示范影片）', branches: '', levels: '', pinned: true, download: false },
-    { id: 'V2', time: '2026-12-15 21:00', title: '師父開示：修心（內部影片）', url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view', desc: '只给弟子观看', branches: '', levels: '弟子', pinned: false, download: true },
+    { id: 'V2', time: '2026-12-15 21:00', title: '師父開示：修心（內部影片）', url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view', desc: '只给道子观看', branches: '', levels: '道子', pinned: false, download: true },
     { id: 'V3', time: '2026-12-01 19:30', title: '供養護法 · 檳城道場', url: 'https://www.facebook.com/watch/', desc: '', branches: '', levels: '', pinned: false, download: false },
   ];
   DM2.vlog = [
@@ -3075,7 +3075,7 @@ Object.assign(I18N.zh, {
   apps: '入会申请', appsPending: '待审核', approve: '通过', reject: '不通过', approved: '已通过', rejected: '不通过', appResult: '已开通账号', sendWa: '用 WhatsApp 通知他',
   waMsg: '您好 {n}，欢迎加入修真悟道院！\n编号：{id}\n密码：{pw}\n请打开 App 登录，登录后可在「我的」修改密码。',
   leave: '📝 请假', leaveT: '请假', leaveReason: '原因（可不填）', leaveOn: '已请假', leaveApply: '请假', leaveCancel: '取消请假', leaveTag: '请假',
-  journey: '修行记录', jJoined: '加入', jNow: '现在身份', jNone: '还没有身份变更记录', levelDate: '身份生效日期（例如皈依日期）', levelNote: '备注（例如 皈依、升为弟子）', jHist: '身份记录',
+  journey: '修行记录', jJoined: '加入', jNow: '现在身份', jNone: '还没有身份变更记录', levelDate: '身份生效日期（例如皈依日期）', levelNote: '备注（例如 皈依、升为道子）', jHist: '身份记录',
 });
 Object.assign(I18N.en, {
   notices: 'Notifications', noNotice: 'No notifications yet', pushOn: '🔔 Turn on phone notifications', pushDone: 'Phone notifications are on', pushOff: 'Phone notifications are off', pushNotSet: 'Push is not set up yet (needs the Firebase settings)',
@@ -3419,7 +3419,7 @@ FN.appDecide = async arg => {
       S.meta = null;
     });
 };
-const IDENTITIES_FE = ['学员', '信众', '弟子', '会员'];
+const IDENTITIES_FE = ['学员', '信众', '道子', '会员'];
 
 /* ---------- 课程请假 ---------- */
 const _courseCard7 = courseCard;
@@ -3540,7 +3540,7 @@ adminView = function () {
     { id: 'J1', time: td + ' 08:30', name: '蘇慧蓮', phone: '0129988776', branch: '北海 Butterworth', level: '学员', referrer: '林妙音', note: '想参加星期六的氣功班', status: '待审核', memberId: '' },
     { id: 'J2', time: ad(-1) + ' 21:10', name: 'Tan Ah Kow', phone: '0165544332', branch: '檳城 Penang', level: '信众', referrer: '', note: '', status: '待审核', memberId: '' }];
   DM2.leaves = {};
-  DM2.journey = { joined: '2024-03-16', level: '弟子', log: [{ date: '2024-03-16', from: '', to: '信众', note: '加入' }, { date: '2025-01-11', from: '信众', to: '学员', note: '报名氣功班' }, { date: '2026-08-13', from: '学员', to: '弟子', note: '皈依' }] };
+  DM2.journey = { joined: '2024-03-16', level: '道子', log: [{ date: '2024-03-16', from: '', to: '信众', note: '加入' }, { date: '2025-01-11', from: '信众', to: '学员', note: '报名氣功班' }, { date: '2026-08-13', from: '学员', to: '道子', note: '皈依' }] };
 })();
 const _demo9 = demo2;
 demo2 = function (action, d) {
@@ -3571,7 +3571,7 @@ demo2 = function (action, d) {
     case 'volLeave': { const a = DM.acts.find(x => x.id === d.activityId); const old = a.vol.roles.find(x => x.role === a.vol.mine); if (old) old.have--; a.vol.mine = ''; return true; }
     case 'adminVolunteers': { const a = DM.acts.find(x => x.id === d.activityId) || {}; return ((a.vol || {}).roles || []).map(r => ({ role: r.role, need: r.need, people: (DM2.vols[r.role] || []).slice(0, r.need) })); }
     case 'adminVolSet': return true;
-    case 'applyMeta': return { open: true, branches: ['北海 Butterworth', '檳城 Penang'], levels: ['学员', '信众', '弟子', '会员'] };
+    case 'applyMeta': return { open: true, branches: ['北海 Butterworth', '檳城 Penang'], levels: ['学员', '信众', '道子', '会员'] };
     case 'apply': return true;
     case 'adminApps': return DM2.apps.slice();
     case 'adminAppDecide': { const x = DM2.apps.find(a => a.id === d.id); x.status = d.approve ? '已通过' : '不通过'; S.appsN = DM2.apps.filter(a => a.status === '待审核').length; return d.approve ? { approved: true, memberId: '100009', password: x.phone.slice(-6), phone: x.phone, name: x.name } : { approved: false }; }
@@ -3848,8 +3848,8 @@ api = async function (action, data) {
   DM.me.isLeader = true;
   const td = localDate(), ad = n => { const x = new Date(td + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
   const ev = DM.acts.find(a => /太上老君/.test(a.title)) || {};
-  DM2.dutyMembers = [{ id: '100001', name: '陳道明', branch: '北海 Butterworth', level: '弟子' }, { id: '100002', name: '林妙音', branch: '北海 Butterworth', level: '学员' },
-    { id: '100003', name: '黃善信', branch: '檳城 Penang', level: '信众' }, { id: '100004', name: '張慧心', branch: '北海 Butterworth', level: '弟子' },
+  DM2.dutyMembers = [{ id: '100001', name: '陳道明', branch: '北海 Butterworth', level: '道子' }, { id: '100002', name: '林妙音', branch: '北海 Butterworth', level: '学员' },
+    { id: '100003', name: '黃善信', branch: '檳城 Penang', level: '信众' }, { id: '100004', name: '張慧心', branch: '北海 Butterworth', level: '道子' },
     { id: '100005', name: '李福安', branch: '北海 Butterworth', level: '学员' }, { id: '100006', name: '吳善慈', branch: '檳城 Penang', level: '学员' }];
   const P = { '100001': '0123456789', '100002': '0167788990', '100003': '0198765432', '100004': '0124455667', '100005': '0175566778', '100006': '0136677889' };
   const it = (place, task, mid, ok, note) => ({ place, task, memberId: mid || '', name: mid ? (DM2.dutyMembers.find(p => p.id === mid) || {}).name : '', phone: P[mid] || '', confirmed: !!ok, note: note || '' });
