@@ -3399,6 +3399,7 @@ aMembers = function () {
   _aMembers7();
   api('adminApps').then(list => {
     S.apps = list; const pend = list.filter(x => x.status === '待审核');
+    if (S.appsN !== pend.length) { S.appsN = pend.length; const bt = document.querySelector('.seg [data-arg="members"]'); if (bt) bt.innerHTML = t('a_members') + (pend.length ? ` <span class="nb2">${pend.length}</span>` : ''); }
     const ab = $('#abody'); if (!ab || S.asub !== 'members' || !pend.length) return;
     ab.insertAdjacentHTML('afterbegin', `<div class="group appbox"><h4>🆕 ${t('apps')} · ${t('appsPending')} ${pend.length}</h4>${pend.map(x => `<div class="item" style="align-items:flex-start;flex-wrap:wrap">
       <span style="flex:1;min-width:180px"><b>${esc(x.name)}</b> <span class="tag">${esc(x.level)}</span><div class="am">📞 ${esc(x.phone)} · ${esc(x.branch)}${x.referrer ? ' · ' + esc(x.referrer) : ''}</div>${x.note ? `<div class="am">${esc(x.note)}</div>` : ''}<div class="am" style="font-size:11px">${esc(x.time)}</div></span>
