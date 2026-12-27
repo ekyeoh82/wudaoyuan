@@ -4778,6 +4778,49 @@ demo2 = function (action, d) {
   return _demo15(action, d);
 };
 
+
+/* ================= v16：首页加速——一次拿齐、先显示上次的资料 ================= */
+const HB_KEYS = { me: 1, messages: 1, activities: 1, videos: 1, social: 1, meals: 1, duties: 1, payBills: 1 };
+const HB_READS = new Set(Object.keys(HB_KEYS).concat(['home', 'login', 'rulesAccept', 'receiptPrinted', 'savePushToken', 'myReceipts', 'receiptGet', 'myTickets', 'finPending', 'finProof', 'finReport', 'finEventSummary', 'finOnsite',
+  'finCashInfo', 'finAudit', 'finRoles', 'finStockLog', 'finMemberBills', 'adminEvents', 'adminMembers', 'adminRegistrants', 'adminItems', 'adminOrders', 'adminMeals', 'adminMeta',
+  'dutyMeta', 'dutyGet', 'dutyTemplate', 'scanCheck', 'receiptVerify', 'applyMeta', 'privacy', 'notifs', 'files', 'folders', 'shop', 'courses', 'calendar', 'family', 'journey']));
+const HB = { d: null, t: 0, boot: false, p: null, bg: false };
+const hbClone = x => x == null ? x : JSON.parse(JSON.stringify(x));
+function hbSave() { try { if (HB.d && HB.d.me && HB.d.me.id) localStorage.setItem('wdy_hb', JSON.stringify({ id: HB.d.me.id, d: HB.d })); } catch (e) {} }
+function hbDrop() { HB.d = null; HB.t = 0; HB.boot = false; try { localStorage.removeItem('wdy_hb'); } catch (e) {} }
+(() => { try { const x = JSON.parse(localStorage.getItem('wdy_hb') || 'null'); if (x && x.d && S.token) { HB.d = x.d; HB.t = 0; HB.boot = true; } } catch (e) {} })();
+const _api16 = api;
+function hbFetch() {
+  if (!HB.p) HB.p = _api16('home', {}).then(d => { HB.d = d; HB.t = Date.now(); HB.p = null; hbSave(); return d; }).catch(e => { HB.p = null; throw e; });
+  return HB.p;
+}
+function hbRefreshBg() {
+  if (HB.bg) return; HB.bg = true;
+  const old = JSON.stringify(HB.d || {});
+  setTimeout(() => hbFetch().then(d => {
+    HB.boot = false;
+    if (d.me) S.me = Object.assign(S.me || {}, d.me);
+    const a = JSON.parse(old); delete a.t; const b = Object.assign({}, d); delete b.t;
+    if (JSON.stringify(a) !== JSON.stringify(b) && S.tab === 'home' && !$('#mask') && !$('#rulesGate')) render();
+  }).catch(e => { HB.boot = false; if (String(e.message) === 'AUTH') { hbDrop(); doLogout(true); } }), 50);
+}
+api = async function (action, data) {
+  const key = HB_KEYS[action] && !(action === 'activities' && data && data.mode && data.mode !== 'all') ? action : null;
+  if (key && S.token && !DEMO) {
+    const fresh = HB.d && Date.now() - HB.t < 20000;
+    if (fresh && HB.d[key] != null) return hbClone(HB.d[key]);
+    if (HB.boot && HB.d && HB.d[key] != null) { hbRefreshBg(); return hbClone(HB.d[key]); }
+    if (S.tab === 'home' || action === 'me') {
+      try { const d = await hbFetch(); if (d && d[key] != null) return hbClone(d[key]); } catch (e) { if (String(e.message) === 'AUTH') { hbDrop(); throw e; } }
+    }
+  }
+  const r = await _api16(action, data);
+  if (action === 'login' && r && r.home) { HB.d = r.home; HB.t = Date.now(); HB.boot = false; hbSave(); }
+  if (action === 'logout') hbDrop();
+  else if (!HB_READS.has(action)) HB.t = 0;     // 有改动：下次重新拿
+  return r;
+};
+
 /* ---------- 启动 ---------- */
 (async () => {
   if (S.token) {
