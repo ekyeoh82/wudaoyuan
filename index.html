@@ -3880,6 +3880,312 @@ demo2 = function (action, d) {
   return _demo13(action, d);
 };
 
+
+/* ================= v14：道场守则、关电话默认、供品说明、义工组别、法名/队别、感恩生升级 ================= */
+Object.assign(I18N.zh, {
+  rulesT: '📜 修真悟道院守则', rulesOk: '🙏 我已阅读，会遵守', rulesMe: '道场守则', rulesNew: '守则已更新，请再阅读一次',
+  dharmaF: '法名（可不填）', teamF: '感恩生队别', teamNone: '— 未分队 —', team_新: '新队', team_中: '中队', team_老: '老队',
+  volGroups: '套用义工组别（按一下加进去）', offerT: '🍎 供品', dressT: '👔 服装',
+  dutyEarly: '*提前1小时', dutyTpl: '📋 载入标准岗位（51 个）', dutyTplAsk: '加入 51 个标准岗位？（已有的行会保留）', dutyCopy: '📄 复制以前的表', dutyCopyPick: '选一张以前的值日表',
+  dutyCopyAsk: '用这张表的岗位和负责人覆盖现在的安排？', dutyTeam: '队', dutyFloor: '🗺️ 道场平面图', dutySwap: '🔁 找人顶替', dutySwapWhy: '原因（可不填），同队的人会收到通知',
+  dutySwapSent: '已通知同队的人', dutySwapping: '🔁 正在找人顶替', dutySwapCancel: '取消找顶替', dutyNeed: '🔁 需要顶替', dutyTake: '我来顶替', dutyTaken: '🙏 已由你顶替',
+  dutyWas: '顶替', err_TAKEN: '已经有人顶替了', err_CLOSED: '已过日期', err_RULES_CHANGED: '守则刚更新，请重新打开 App', dutyLeaders: '队长',
+  pr_duty: '工作', pr_dutyEn: 'Duty', pr_name: '姓名',
+});
+Object.assign(I18N.en, {
+  rulesT: '📜 Centre rules', rulesOk: '🙏 I have read and will follow', rulesMe: 'Centre rules', rulesNew: 'Rules updated, please read again',
+  dharmaF: 'Dharma name (optional)', teamF: 'Duty team', teamNone: '— no team —', team_新: 'New team', team_中: 'Middle team', team_老: 'Senior team',
+  volGroups: 'Volunteer groups (tap to add)', offerT: '🍎 Offerings', dressT: '👔 Dress',
+  dutyEarly: '*1 hour early', dutyTpl: '📋 Load standard posts (51)', dutyTplAsk: 'Add the 51 standard posts? (existing rows stay)', dutyCopy: '📄 Copy an old roster', dutyCopyPick: 'Pick an old roster',
+  dutyCopyAsk: 'Replace the current rows with this roster’s posts and people?', dutyTeam: 'Team', dutyFloor: '🗺️ Floor plan', dutySwap: '🔁 Find replacement', dutySwapWhy: 'Reason (optional). Your team will be notified.',
+  dutySwapSent: 'Your team has been notified', dutySwapping: '🔁 Looking for a replacement', dutySwapCancel: 'Cancel', dutyNeed: '🔁 Replacements needed', dutyTake: 'I’ll take it', dutyTaken: '🙏 You took this duty',
+  dutyWas: 'Replacing', err_TAKEN: 'Someone already took it', err_CLOSED: 'Date has passed', err_RULES_CHANGED: 'Rules just changed. Please reopen the App.', dutyLeaders: 'Team leaders',
+  pr_duty: '工作', pr_dutyEn: 'Duty', pr_name: 'Name',
+});
+const teamLbl = k => k ? t('team_' + k) : '';
+const dName = x => x.dharma ? `${x.dharma}` : (x.name || '');
+
+/* ---------- 道场守则：第一次（或更新后）一定要看完按「我已阅读」 ---------- */
+function rulesHtml(txt) {
+  return String(txt || '').split('\n').map(l => {
+    const s = l.trim(); if (!s) return '<div style="height:10px"></div>';
+    if (/^【.*】$/.test(s)) return `<h3 class="rh">${esc(s.slice(1, -1))}</h3>`;
+    if (/^[一二三四五六七八九十]+、/.test(s)) return `<h4 class="rh2">${esc(s)}</h4>`;
+    return `<p class="rp">${esc(s)}</p>`;
+  }).join('');
+}
+function rulesGate(r, force) {
+  if (!r || !r.text || (r.accepted && !force) || $('#rulesGate')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="rulesGate" class="rgate"><div class="rbox">
+    <div class="rtop"><img src="icons/logo.png" alt=""><div>${t('rulesT')}</div>${force ? '<button class="iconbtn" data-fn="rulesClose">✕</button>' : ''}</div>
+    <div class="rbody">${rulesHtml(r.text)}</div>
+    ${force && r.accepted ? '' : `<div class="rfoot"><button class="btn block" data-fn="rulesAccept">${t('rulesOk')}</button></div>`}</div></div>`);
+  S.rulesCur = r;
+}
+FN.rulesClose = () => { const g = $('#rulesGate'); if (g) g.remove(); };
+FN.rulesAccept = async () => {
+  try { await api('rulesAccept', { ver: S.rulesCur.ver }); if (S.me && S.me.rules) S.me.rules.accepted = true; FN.rulesClose(); toast('🙏'); }
+  catch (e) { toast(errMsg(e)); }
+};
+FN.rulesShow = () => rulesGate((S.me && S.me.rules) || {}, true);
+const _api14 = api;
+api = async function (action, data) {
+  if (action === 'adminSaveMember' && $('#ff') && $('#ff').dharma) data = Object.assign({}, data, { dharma: $('#ff').dharma.value.trim(), team: $('#ff').team.value });
+  if ((action === 'adminSaveEvent') && $('#ff') && $('#ff').phoneOff) data = Object.assign({}, data, { phoneOff: $('#ff').phoneOff.checked });
+  const r = await _api14(action, data);
+  const pf = action === 'me' ? r : action === 'login' && r ? r.profile : null;
+  if (pf && pf.rules && !pf.rules.accepted) setTimeout(() => rulesGate(pf.rules), 400);
+  return r;
+};
+const _meView14 = meView;
+meView = function () {
+  _meView14();
+  const j = document.querySelector('#app [data-act="goDuty"]') || document.querySelector('#app [data-fn="journeySheet"]');
+  if (j && !document.querySelector('#app [data-fn="rulesShow"]')) j.insertAdjacentHTML('afterend', `<button class="item" data-fn="rulesShow"><span class="ic" style="font-size:18px">📜</span><span>${t('rulesMe')}</span><span class="r">${chev}</span></button>`);
+  if (S.me && (S.me.dharma || S.me.team)) { const nm = document.querySelector('#app .mcard .name');
+    if (nm && !nm.querySelector('.dh')) nm.insertAdjacentHTML('beforeend', ` <span class="dh">${S.me.dharma ? esc(S.me.dharma) : ''}${S.me.team ? ' · ' + esc(teamLbl(S.me.team)) : ''}</span>`); }
+};
+
+/* ---------- 法會报名表：供品说明 + 服装提醒 ---------- */
+function evNotes(a) {
+  return (a.offering ? `<div class="enote"><b>${t('offerT')}</b> ${esc(a.offering)}</div>` : '') + (a.dressNote ? `<div class="enote"><b>${t('dressT')}</b> ${esc(a.dressNote)}</div>` : '');
+}
+const _fahui14 = FN.fahuiForm;
+FN.fahuiForm = id => {
+  _fahui14(id);
+  const a = (S.evMap || {})[id] || {}, f = $('#ff');
+  if (f && !f.querySelector('.enotes') && (a.offering || a.dressNote)) f.insertAdjacentHTML('afterbegin', `<div class="enotes">${evNotes(a)}</div>`);
+};
+const _actCard14 = actCard;
+actCard = function (a, mode) {
+  let h = _actCard14(a, mode);
+  const soon = a.date && a.date >= localDate() && a.date <= (() => { const x = new Date(localDate() + 'T12:00:00'); x.setDate(x.getDate() + 2); return x.toISOString().slice(0, 10); })();
+  if (a.dressNote && soon && mode !== 'admin') h = h.replace(/(<div class="acts)/, `<div class="am enote1">👔 ${esc(a.dressNote)}</div>$1`);
+  return h;
+};
+
+/* ---------- 管理员：新法會默认要关电话；义工组别一按就加 ---------- */
+const _evForm14 = FN.eventForm;
+FN.eventForm = id => {
+  _evForm14(id);
+  const iv = setInterval(() => {
+    const f = $('#ff'); if (!f || !f.phoneOff || !f.vol) return; clearInterval(iv);
+    const ty = f.querySelector('[name=type]');
+    const sync = () => { if (ty) f.phoneOff.checked = ['法會', '供養護法'].indexOf(ty.value) >= 0 || /冤親債主/.test((f.title || {}).value || ''); };
+    if (!id) { sync(); if (ty) ty.addEventListener('change', sync); }
+    const gs = (S.adminMeta && S.adminMeta.volGroups) || ['带队', '供膳组（备饭）', '供膳组（备素菜）', '秩序组', '交通组', '招待组', '慈善带队'];
+    f.vol.insertAdjacentHTML('afterend', `<div class="am" style="margin-top:6px">${t('volGroups')}</div><div class="chips">${gs.map(g => `<button type="button" class="chip" data-vg="${esc(g)}">+ ${esc(g)}</button>`).join('')}</div>`);
+    f.querySelectorAll('[data-vg]').forEach(b => b.onclick = () => { const cur = f.vol.value.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+      if (!cur.some(x => x.split(/[:：]/)[0].trim() === b.dataset.vg)) cur.push(b.dataset.vg + ':2'); f.vol.value = cur.join(', '); });
+  }, 60);
+  setTimeout(() => clearInterval(iv), 4000);
+  if (!S.adminMeta) api('adminMeta').then(m => S.adminMeta = m).catch(() => {});
+};
+
+/* ---------- 成员表单：法名 + 队别；名单显示法名 ---------- */
+const _memberForm14 = FN.memberForm;
+FN.memberForm = async id => {
+  await _memberForm14(id);
+  const x = id ? (S.aMembers || []).find(k => k.id === id) || {} : {};
+  const iv = setInterval(() => { const f = $('#ff'); if (!f || !f.name || !f.admin) return; clearInterval(iv); if (f.dharma) return;
+    f.name.insertAdjacentHTML('afterend', `<label>${t('dharmaF')}</label><input name="dharma" placeholder="例如：禮如" value="${esc(x.dharma || '')}">
+      <label>${t('teamF')}</label><select name="team"><option value="">${t('teamNone')}</option>${['新', '中', '老'].map(k => `<option value="${k}" ${x.team === k ? 'selected' : ''}>${teamLbl(k)}</option>`).join('')}</select>`); }, 50);
+  setTimeout(() => clearInterval(iv), 3000);
+};
+const _loadMembers14 = loadMembers;
+loadMembers = function () {
+  _loadMembers14();
+  const iv = setInterval(() => { const el = $('#amem'); if (!el || !S.aMembers || el.querySelector('.loader')) return; clearInterval(iv);
+    el.querySelectorAll('[data-fn="memberForm"][data-arg]').forEach(b => { const x = S.aMembers.find(k => k.id === b.dataset.arg); if (!x || (!x.dharma && !x.team) || b.querySelector('.dh')) return;
+      const am = b.querySelector('.am'); if (am) am.insertAdjacentHTML('afterbegin', `<span class="dh">${esc([x.dharma, teamLbl(x.team)].filter(Boolean).join(' · '))}</span> · `); }); }, 80);
+  setTimeout(() => clearInterval(iv), 8000);
+};
+
+const DEMO_RULES = ['【修真悟道院守则】', '一、道场庄严', '1. 出席活动者必须注重衣着，所有暴露、短裙、短裤和背心之类的衣服一概不准进入。',
+  '2. 师父不单独会见女客：有事要请教师父，必须有其他师兄在场；向师父请示或交流时，必须保持适当的社交距离。',
+  '3. 道场希望大家得正能量、好运气。黑色衣服对大家的运势有很大负影响，所以穿黑色衣服一概不准进入道场。', '4. 儿童必须有家长看护。',
+  '5. 严禁使用手机。大家来道场主要是参加大会超度和忏悔，手机的频率对先人和冤亲债主影响重大，所以进道场后应该立刻关电话。', '6. 严禁拍照、录影。',
+  '7. 秩序：请配合工作人员的指示和调协，确保法会顺利圆满；有任何问题可以安排请示师父。', '二、供品', '1. 所有法会（拜护法除外）供品一律由道场负责购买，大家可以随缘乐捐随喜。',
+  '2. 道场谢绝一切外来供品。', '三、交通', '严禁阻碍交通，请配合工作人员的指示和调协。', '', '【气功班准则】',
+  '道场主要是提供大家修行、练功的场所。上课时请把包包放在后边架子；班上拥挤，请不要把各类包包带进道场，名贵物件不应该带来道场。',
+  '上课时间：1:00pm–2:15pm 上课 · 2:16pm–2:30pm 休息 · 2:31pm–3:30pm 上课', '通常师父会提前让大家发问、分享练功状况。', '上课时篱笆门会关闭，迟到者请在休息阶段再进入。'].join('\n');
+const DEMO_TPL = [].concat(...['大殿甲', '大殿乙', '大殿丙', '大殿丁', '中壇甲', '中壇乙'].map(p => [[p, '扫地'], [p, '抹地'], [p, '擦干']]),
+  [['外殿甲', '扫地和碗槽']], ['外殿乙', '外殿丙', '外殿丁', '外殿戊', '外殿己'].map(p => [p, '扫地', 1]),
+  [['厨房和储藏室', '扫地'], ['厨房和储藏室', '抹地'], ['厨房和储藏室', '擦干地'], ['食堂', '厅长'], ['食堂', '厅长'], ['食堂', '厅长'], ['食堂', '扫地'], ['食堂', '扫地'], ['食堂', '抹地'], ['食堂', '抹地'],
+   ['小房甲', '扫地'], ['小房甲', '抹地'], ['小房乙', '扫地'], ['小房乙', '抹地'], ['阳台', '扫地'], ['阳台', '扫地'], ['感恩房甲和乙', ''], ['感恩房丙和丁', ''], ['感恩房戊和己', ''],
+   ['', '洗茶杯和厨具'], ['', '洗茶杯和厨具'], ['', '抹碗'], ['', '抹碗'], ['楼梯', ''], ['', '香爐和手機', 1], ['', '香爐和手機', 1], ['', '香爐和手機', 1]]);
+const DEMO_FOOT = { early: { zh: '请于法会前1小时准时到岗位。', en: 'Please be at your assigned post one hour before the Dharma assembly starts.' },
+  note: { zh: '如无法出席，请务必通知队长并自行找同组人顶替。', en: 'Note: If you are unable to attend, please inform the team leader and arrange a replacement from your group.' }, leaders: [] };
+const DEMO_SWAPS = () => [];
+
+/* ---------- 感恩生：英文对照、*提前到岗、队别、标准岗位、复制、平面图、找人顶替 ---------- */
+const DUTY_EN_P = { '大殿甲': 'Main Hall A', '大殿乙': 'Main Hall B', '大殿丙': 'Main Hall C', '大殿丁': 'Main Hall D', '中壇甲': 'Middle Altar A', '中壇乙': 'Middle Altar B',
+  '外殿甲': 'Outer Hall A', '外殿乙': 'Outer Hall B', '外殿丙': 'Outer Hall C', '外殿丁': 'Outer Hall D', '外殿戊': 'Outer Hall E', '外殿己': 'Outer Hall F',
+  '厨房和储藏室': 'Kitchen & Store Room', '厨房': 'Kitchen', '储藏室': 'Store Room', '食堂': 'Dining Hall', '小房甲': 'Small Room A', '小房乙': 'Small Room B', '阳台': 'Balcony', '陽台': 'Balcony',
+  '感恩房甲和乙': 'Gratitude Room A & B', '感恩房丙和丁': 'Gratitude Room C & D', '感恩房戊和己': 'Gratitude Room E & F', '楼梯': 'Staircase', '樓梯': 'Staircase' };
+const DUTY_EN_T = { '扫地': 'Sweep Floor', '抹地': 'Mop Floor', '擦干': 'Dry Floor', '擦干地': 'Dry Floor', '扫地和碗槽': 'Sweep Floor & Basin', '厅长': 'Dining Hall Supervisor',
+  '洗茶杯和厨具': 'Wash Tea Cups and Kitchen Utensils', '抹碗': 'Dry/Wipe Bowls', '香爐和手機': 'Incense Burner and Mobile Phones', '香炉和手机': 'Incense Burner and Mobile Phones', '清理': 'Clean' };
+const dutyEn = (p, k) => { const pe = DUTY_EN_P[p] || '', te = DUTY_EN_T[k] || ''; return te && pe && te.indexOf(pe) < 0 ? `${te} (${pe})` : te || pe || ''; };
+const dutyZh = x => x.task && x.place ? `${x.task}（${x.place}）` : x.task || x.place || '';
+const floorSrc = d => d && d.floorPlan ? driveImg(d.floorPlan) : 'icons/floorplan.svg';
+FN.dutyFloor = () => openSheet(t('dutyFloor'), `<img src="${esc(floorSrc(S.duties))}" alt="" style="width:100%;border-radius:12px;background:#fff" data-fn="viewImgUrl"><div class="hint" style="margin-top:8px">${esc(t('dutyFloor').replace('🗺️ ', ''))}</div>`);
+FN.viewImgUrl = () => { const i = document.querySelector('#sheetBody img'); if (i) window.open(i.src, '_blank'); };
+
+dutyView = function () {
+  $('#app').innerHTML = `<header class="top"><div class="title">🙏 ${t('dutyT')}</div>${S.me.isLeader ? `<button class="btn" data-fn="dutyForm">${t('dutyNew')}</button>` : ''}</header>
+    <div style="margin:0 16px 10px"><button class="btn ghost block" data-fn="dutyFloor">${t('dutyFloor')}</button></div><div id="dutyBody">${loader}</div>`;
+  api('duties').then(d => {
+    S.duties = d; const el = $('#dutyBody'); if (!el) return;
+    const item = (x, i) => `<div class="item" style="align-items:flex-start"><span style="flex:1"><b>${esc(dutyZh(i) || '—')}</b>${i.early ? ` <span class="tag bad">${t('dutyEarly')}</span>` : ''}
+        ${i.en ? `<div class="am">${esc(i.en)}</div>` : ''}${i.note ? `<div class="am">📝 ${esc(i.note)}</div>` : ''}${i.was ? `<div class="am">🔁 ${t('dutyWas')} ${esc(i.was)}</div>` : ''}
+        ${i.swap === '求顶替' ? `<div class="am" style="color:var(--red)">${t('dutySwapping')}${i.swapWhy ? '：' + esc(i.swapWhy) : ''}</div>` : ''}</span>
+      <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${i.confirmed ? `<span class="tag ok">${t('dutyConfirmed')}</span>` : ''}
+        ${x.date >= localDate() ? (i.swap === '求顶替' ? `<button class="btn ghost sm" data-fn="dutySwapCancel" data-arg="${esc(x.id + '|' + i.seq)}">${t('dutySwapCancel')}</button>`
+          : `<button class="btn ghost sm" data-fn="dutySwap" data-arg="${esc(x.id + '|' + i.seq)}">${t('dutySwap')}</button>`) : ''}</span></div>`;
+    const mine = d.mine.map(x => `<div class="msg"><div class="mt">${esc(x.title)}</div><div class="am">📅 ${esc(dayLbl(x.date))} · ${t('dutyLeader')} ${esc(x.leader)}${x.my[0] && x.my[0].team ? ' · ' + esc(teamLbl(x.my[0].team)) : ''}</div>
+      ${x.note ? `<div class="desc">${linkify(esc(x.note))}</div>` : ''}
+      <div class="group" style="margin:8px 0 0">${x.my.map(i => item(x, i)).join('')}</div>
+      ${x.my.some(i => i.early) && d.footer && d.footer.early.zh ? `<div class="hint" style="margin-top:6px">* ${esc(d.footer.early.zh)}</div>` : ''}
+      <div class="acts">${x.my.every(i => i.confirmed) ? '' : `<button class="btn" data-fn="dutyConfirm" data-arg="${esc(x.id)}">🙏 ${t('dutyOk')}</button>`}<button class="btn ghost" data-fn="dutyPrint" data-arg="${esc(x.id)}">${t('dutyPrint')}</button></div></div>`).join('');
+    const swaps = (d.swaps || []).length ? `<h3 class="sec">${t('dutyNeed')}</h3><div class="group">${d.swaps.map(s => `<div class="item" style="align-items:flex-start"><span style="flex:1">
+        <b>${esc(dutyZh(s))}</b>${s.early ? ` <span class="tag bad">${t('dutyEarly')}</span>` : ''}<div class="am">📅 ${esc(dayLbl(s.date))} · ${esc(s.title)}</div>
+        <div class="am">${esc(s.name)}${s.team ? ' · ' + esc(teamLbl(s.team)) : ''}${s.why ? ' · ' + esc(s.why) : ''}</div></span>
+        <button class="btn sm" data-fn="dutyTake" data-arg="${esc(s.id + '|' + s.seq)}">${t('dutyTake')}</button></div>`).join('')}</div>` : '';
+    const lead = d.isLeader ? `<h3 class="sec">${t('dutyLead')}</h3><div class="group">${d.lead.map(x => `<button class="item" data-fn="dutyForm" data-arg="${esc(x.id)}">
+      <span style="flex:1;text-align:left"><b>${esc(x.title)}</b> <span class="tag ${x.status === '已发出' ? 'ok' : ''}">${x.status === '已发出' ? t('dutySent') : t('dutyDraft')}</span>
+      ${x.items.some(i => i.swap === '求顶替') ? `<span class="tag bad">🔁 ${x.items.filter(i => i.swap === '求顶替').length}</span>` : ''}
+      <div class="am">📅 ${esc(dayLbl(x.date))} · ${x.items.length} ${t('dutyPlace')} · ${x.count} ${t('dutyPeople')}${x.status === '已发出' ? ` · ${t('dutyConfirmed')} ${x.confirmed}/${x.count}` : ''}</div></span>${chev}</button>`).join('') || `<div class="empty">${t('dutyLeadNone')}</div>`}</div>
+      <div class="hint" style="margin:0 16px 16px">${t('dutyHint')}</div>` : '';
+    el.innerHTML = `${swaps}<h3 class="sec">${t('dutyMine')}</h3>${mine ? `<div class="list">${mine}</div>` : `<div class="empty">${t('dutyNone')}</div>`}${lead}`;
+  }).catch(e => { const el = $('#dutyBody'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+};
+const idSeq = a => { const k = String(a).lastIndexOf('|'); return { id: String(a).slice(0, k), seq: Number(String(a).slice(k + 1)) }; };
+FN.dutySwap = a => openSheet(t('dutySwap'), `<form id="swF"><label>${t('dutySwapWhy')}</label><input name="why" maxlength="80"><button class="btn block" style="margin-top:12px">${t('dutySwap')}</button><div class="err" id="swErr"></div></form>`,
+  () => { $('#swF').onsubmit = async e => { e.preventDefault(); try { await api('dutySwapAsk', Object.assign(idSeq(a), { reason: $('#swF').why.value.trim() })); closeSheet(); toast(t('dutySwapSent')); render(); } catch (err) { $('#swErr').textContent = errMsg(err); } }; });
+FN.dutySwapCancel = async a => { try { await api('dutySwapCancel', idSeq(a)); toast(t('done')); render(); } catch (e) { toast(errMsg(e)); } };
+FN.dutyTake = async a => { try { await api('dutySwapTake', idSeq(a)); toast(t('dutyTaken')); render(); } catch (e) { toast(errMsg(e)); render(); } };
+
+/* 组长表单：每行加「*提前1小时」、显示队别和英文；载入标准岗位；复制以前的表 */
+function dutyDecorate() {
+  const meta = S.dutyMeta || { members: [] }, cur = (S.dutyCur || {}).items || [];
+  const lbl = {}; meta.members.forEach(p => { lbl[`${p.name}（${p.id}）`] = p; lbl[p.id] = p; });
+  document.querySelectorAll('#drows .drow').forEach((d, i) => {
+    if (!d.querySelector('.dx')) {
+      d.querySelector('.dgrid').insertAdjacentHTML('beforeend', `<div class="dx"><label class="chip"><input type="checkbox" name="early" ${d.dataset.fresh !== '1' && cur[i] && cur[i].early ? 'checked' : ''}> ${t('dutyEarly')}</label><span class="dteam am"></span><span class="den am"></span></div>`);
+      d.addEventListener('input', () => upd(d));
+    }
+    upd(d);
+  });
+  function upd(d) {
+    const v = n => (d.querySelector(`[name=${n}]`) || {}).value || '';
+    const p = lbl[v('who').trim()];
+    d.querySelector('.dteam').textContent = p ? [p.dharma, teamLbl(p.team)].filter(Boolean).join(' · ') : '';
+    d.querySelector('.den').textContent = dutyEn(v('place').trim(), v('task').trim());
+  }
+}
+function dutyFill(list) {
+  const box = $('#drows'), add = $('#dAdd'); if (!box || !add) return;
+  let rows = [...box.querySelectorAll('.drow')];
+  const empty = d => !['place', 'task', 'who', 'rnote'].some(n => d.querySelector(`[name=${n}]`).value.trim());
+  let free = rows.filter(empty);
+  list.forEach(x => {
+    let d = free.shift();
+    if (!d) { add.click(); d = box.lastElementChild; d.dataset.fresh = '1'; dutyDecorate(); }
+    d.querySelector('[name=place]').value = x.place || ''; d.querySelector('[name=task]').value = x.task || '';
+    d.querySelector('[name=who]').value = x.memberId ? `${x.name}（${x.memberId}）` : ''; d.querySelector('[name=rnote]').value = x.note || '';
+    d.querySelector('[name=early]').checked = !!x.early; d.dispatchEvent(new Event('input'));
+  });
+}
+const _dutyForm14 = FN.dutyForm;
+FN.dutyForm = async id => {
+  await _dutyForm14(id);
+  const f = $('#dutyF'); if (!f) return;
+  dutyDecorate();
+  new MutationObserver(() => dutyDecorate()).observe($('#drows'), { childList: true });
+  const others = ((S.dutyMeta || {}).rosters || []).filter(r => r.id !== (S.dutyCur || {}).id);
+  $('#dAdd').insertAdjacentHTML('afterend', `<div class="row2" style="margin-top:8px"><button type="button" class="btn ghost" id="dTpl">${t('dutyTpl')}</button>
+    ${others.length ? `<button type="button" class="btn ghost" id="dCopy">${t('dutyCopy')}</button>` : ''}</div>
+    <select id="dCopySel" hidden><option value="">${t('dutyCopyPick')}</option>${others.map(r => `<option value="${esc(r.id)}">${esc(dmy(r.date))} ${esc(r.title)}</option>`).join('')}</select>`);
+  $('#dTpl').onclick = async () => { if (!confirm(t('dutyTplAsk'))) return; try { dutyFill(await api('dutyTemplate')); } catch (e) { toast(errMsg(e)); } };
+  if (others.length) {
+    $('#dCopy').onclick = () => { const s = $('#dCopySel'); s.hidden = false; s.focus(); };
+    $('#dCopySel').onchange = async e => {
+      const v = e.target.value; if (!v || !confirm(t('dutyCopyAsk'))) return;
+      try { const r = await api('dutyGet', { id: v }); $('#drows').innerHTML = ''; dutyFill(r.items); if (!f.note.value) f.note.value = r.note || ''; } catch (err) { toast(errMsg(err)); }
+    };
+  }
+};
+const _api14b = api;
+api = async function (action, data) {
+  if (action === 'dutySave' && $('#drows')) {
+    const ds = [...document.querySelectorAll('#drows .drow')];
+    data = Object.assign({}, data, { items: (data.items || []).map((x, i) => Object.assign({}, x, { early: !!(ds[i] && ds[i].querySelector('[name=early]') && ds[i].querySelector('[name=early]').checked) })) });
+  }
+  return _api14b(action, data);
+};
+
+/* 打印：照道场现在的感恩生表（中英对照、队、* 号、备注、队长） */
+dutyPrintHtml = function (r) {
+  const meta = S.dutyMeta || {}, mem = {}; (meta.members || []).forEach(p => mem[p.id] = p);
+  const ds = $('#drows') ? [...document.querySelectorAll('#drows .drow')] : null;
+  const foot = (S.duties && S.duties.footer) || meta.footer || { early: {}, note: {}, leaders: [] };
+  const rows = r.items.map((x, i) => Object.assign({}, x, { early: ds ? !!(ds[i] && ds[i].querySelector('[name=early]') && ds[i].querySelector('[name=early]').checked) : !!x.early }))
+    .filter(x => x.place || x.task || x.memberId || x.note);
+  const lun = lunarText(r.date);
+  let h = phead(r.title || t('dutyT'), `${esc(dmy(r.date))} ${esc(wkday(r.date))}${lun ? ' · ' + t('lunarIs') + ' ' + esc(lun) : ''} · ${t('dutyLeader')}：${esc(r.leader || '')}`);
+  if (r.note) h += `<div class="psum">${esc(r.note)}</div>`;
+  h += `<table class="ptb dptb"><thead><tr><th>#</th><th>${t('dutyTeam')}</th><th>${t('pr_name')}</th><th>${t('pr_duty')}</th><th>${t('pr_dutyEn')}</th><th>✓</th></tr></thead><tbody>${rows.map((x, i) => {
+    const p = mem[x.memberId] || {}, nm = x.dharma || p.dharma || x.name || p.name || '', tm = x.team || p.team || '';
+    return `<tr><td>${i + 1}</td><td>${esc(tm)}</td><td>${esc(nm)}</td><td>${x.early ? '* ' : ''}${esc(dutyZh(x))}${x.note ? `<div class="pnote2">${esc(x.note)}</div>` : ''}</td><td>${esc(x.en || dutyEn(x.place, x.task))}</td><td>${x.confirmed ? '✓' : ''}</td></tr>`; }).join('')}</tbody></table>`;
+  const fl = [];
+  if (rows.some(x => x.early) && foot.early && foot.early.zh) fl.push(`<p><b>* ${esc(foot.early.zh)}</b>${foot.early.en ? `<br>* ${esc(foot.early.en)}` : ''}</p>`);
+  if (foot.note && foot.note.zh) fl.push(`<p>备注：${esc(foot.note.zh)}${foot.note.en ? `<br>${esc(foot.note.en)}` : ''}</p>`);
+  if (foot.leaders && foot.leaders.length) fl.push(`<p>${foot.leaders.map(l => `${esc(l.team)}队长：${esc(l.who)}`).join('<br>')}</p>`);
+  openPrint(h + (fl.length ? `<div class="dfoot">${fl.join('')}</div>` : '') + pfoot());
+};
+
+/* 样式 */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.rgate{position:fixed;inset:0;z-index:90;background:rgba(58,31,4,.55);display:flex;align-items:flex-end;justify-content:center}
+.rbox{background:#FFF8E6;width:100%;max-width:560px;max-height:92vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.rtop{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#E8B018,#F6D365);font-weight:700;font-size:17px;color:#3A1F04}
+.rtop img{width:36px;height:36px;border-radius:50%}.rtop .iconbtn{margin-left:auto}
+.rbody{overflow:auto;padding:6px 18px 12px;font-size:15px;line-height:1.65;color:#3A1F04}
+.rh{margin:14px 0 4px;font-size:17px;color:#A3221B}.rh2{margin:12px 0 2px;font-size:15px}.rp{margin:4px 0}
+.rfoot{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #f0dfb0;background:#fff}
+.enotes{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.enote{background:#FBE7A6;border-radius:10px;padding:8px 10px;font-size:13px;color:#3A1F04}
+.enote1{color:#8a5a00}.dh{color:#A3221B;font-weight:600}
+.dx{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dx .chip{padding:4px 10px;font-size:12px}.den{font-style:italic}
+.dptb td:nth-child(5){font-size:11px;color:#555}.pnote2{font-size:11px;color:#666}.dfoot{margin-top:14px;font-size:12.5px;line-height:1.6}
+</style>`);
+
+/* 演示资料 */
+(() => {
+  DM.me.rules = { text: DEMO_RULES, ver: 'demo1', accepted: false }; DM.me.dharma = '禮明'; DM.me.team = '中';
+  const pl = [['大殿甲', '扫地'], ['大殿甲', '抹地'], ['', '香爐和手機', 1], ['食堂', '厅长'], ['外殿乙', '扫地', 1]];
+  (DM2.dutyMembers || []).forEach((p, i) => { p.dharma = ['禮明', '禮如', '正陽', '禮賞', '正光', '禮善'][i] || ''; p.team = ['中', '新', '老', '中', '新', '中'][i] || ''; });
+  (DM2.rosters || []).forEach(r => r.items.forEach((x, i) => { if (r.id === 'D1' && pl[i]) { x.place = pl[i][0]; x.task = pl[i][1]; x.early = !!pl[i][2]; }
+    const p = (DM2.dutyMembers || []).find(k => k.id === x.memberId) || {}; Object.assign(x, { seq: i + 1, en: dutyEn(x.place, x.task), team: p.team || '', dharma: p.dharma || '' }); }));
+  DM.acts.forEach(a => { if (a.type === '法會' || a.type === '供養護法') { a.phoneOff = a.phoneOff !== false; a.dressNote = '温馨提醒：请勿穿黑色、暴露衣服、短裙、短裤或背心进入道场。';
+    if (a.type === '法會' && !/護法/.test(a.title)) a.offering = '所有法會（拜護法除外）供品一律由道場負責購買，大家可以隨緣樂捐隨喜；道場謝絕一切外來供品。'; } });
+})();
+const _demo14 = demo2;
+demo2 = function (action, d) {
+  if (action === 'rulesAccept') { DM.me.rules.accepted = true; return true; }
+  if (action === 'dutyTemplate') return DEMO_TPL.map(x => ({ place: x[0], task: x[1], early: !!x[2], en: dutyEn(x[0], x[1]) }));
+  if (action === 'dutySwapAsk' || action === 'dutySwapCancel' || action === 'dutySwapTake') {
+    const r = (DM2.rosters || []).find(x => x.id === d.id), it = r && r.items.find(x => x.seq === d.seq || r.items.indexOf(x) + 1 === d.seq);
+    if (it) { if (action === 'dutySwapAsk') Object.assign(it, { swap: '求顶替', swapWhy: d.reason || '' }); else if (action === 'dutySwapCancel') Object.assign(it, { swap: '', swapWhy: '' });
+      else Object.assign(it, { swap: '已顶替', was: it.name + '（' + it.memberId + '）', memberId: DM.me.id, name: DM.me.name, confirmed: true }); }
+    return true;
+  }
+  const r = _demo14(action, d);
+  if (action === 'duties' && r) { r.floorPlan = ''; r.footer = DEMO_FOOT; r.swaps = r.swaps || DEMO_SWAPS(); }
+  if (action === 'dutyMeta' && r) { r.footer = DEMO_FOOT; r.rosters = (DM2.rosters || []).map(x => ({ id: x.id, date: x.date, title: x.title })); }
+  if (action === 'adminMeta' && r) r.volGroups = ['带队', '供膳组（备饭）', '供膳组（备素菜）', '秩序组', '交通组', '招待组', '慈善带队'];
+  return r;
+};
+
 /* ---------- 启动 ---------- */
 (async () => {
   if (S.token) {
