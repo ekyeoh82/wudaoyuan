@@ -4208,7 +4208,7 @@ Object.assign(I18N.zh, {
   finCollect: '收款（现金或其他）', finCollected: '✅ 已收款，收据已开', finExpect: '系统应收现金', finActual: '实际点到的现金', finHandTo: '交给谁', finCloseSave: '保存日结', finDiff: '差额',
   finVoidBtn: '作废', finRefundBtn: '退款', finVoidWhy: '原因（必填）', finReprint: '补印', roles: '身份', rolesT: '👑 身份与排班', roleSuper: '超级管理员', roleAdmin: '管理员', roleVerifier: '核对员',
   roleScanner: '扫描员（固定）', roleLeader: '组长', roleAdd: '+ 加人', roleSched: '扫描员排班（轮流）', roleSchedAdd: '+ 排班', roleDates: '日期（可以选几天）', audit: '操作记录',
-  roleNoSuper: '还没有超级管理员：现在所有管理员都有全部权限。请先把自己设成超级管理员。', stockIn: '📦 进货', stockCount: '盘点', stockLog: '记录', stockQty: '进几多', stockCost: '买价（每个 RM）',
+  roleWarnT: '职责提醒', roleWarnOk: '目前分工没有问题', roleUndo: '撤销', roleKeep: '我知道，照样保留', roleNoSuper: '还没有超级管理员：现在所有管理员都有全部权限。请先把自己设成超级管理员。', stockIn: '📦 进货', stockCount: '盘点', stockLog: '记录', stockQty: '进几多', stockCost: '买价（每个 RM）',
   stockSupplier: '哪里买的', stockActual: '实际点到几多', stockWhy: '原因（必填，例如：破了、少了）', stockLow: '快没货', evMoney: '💰 结账', evMoneyT: '法會结账', paidMark: '收款',
 });
 Object.assign(I18N.en, {
@@ -4231,7 +4231,7 @@ Object.assign(I18N.en, {
   finCollect: 'Collect payment', finCollected: '✅ Collected, receipt issued', finExpect: 'Expected cash', finActual: 'Cash counted', finHandTo: 'Handed to', finCloseSave: 'Save cash close', finDiff: 'Difference',
   finVoidBtn: 'Void', finRefundBtn: 'Refund', finVoidWhy: 'Reason (required)', finReprint: 'Reprint', roles: 'Roles', rolesT: '👑 Roles & rota', roleSuper: 'Super admin', roleAdmin: 'Admin', roleVerifier: 'Verifier',
   roleScanner: 'Scanner (fixed)', roleLeader: 'Team leader', roleAdd: '+ Add', roleSched: 'Scanner rota', roleSchedAdd: '+ Schedule', roleDates: 'Dates (pick several)', audit: 'Activity log',
-  roleNoSuper: 'No super admin yet: all admins have full rights. Make yourself super admin first.', stockIn: '📦 Stock in', stockCount: 'Count', stockLog: 'Log', stockQty: 'Quantity in', stockCost: 'Cost each (RM)',
+  roleWarnT: 'Duty check', roleWarnOk: 'No conflicts in current roles', roleUndo: 'Undo', roleKeep: 'Keep anyway', roleNoSuper: 'No super admin yet: all admins have full rights. Make yourself super admin first.', stockIn: '📦 Stock in', stockCount: 'Count', stockLog: 'Log', stockQty: 'Quantity in', stockCost: 'Cost each (RM)',
   stockSupplier: 'Supplier', stockActual: 'Actual count', stockWhy: 'Reason (required)', stockLow: 'Low stock', evMoney: '💰 Settle', evMoneyT: 'Event settlement', paidMark: 'Collect',
 });
 const RM = n => 'RM' + (Number(n) || 0).toFixed(2);
@@ -4591,16 +4591,25 @@ function rolesV() {
     const el = $('#rlb'); if (!el) return;
     const sec = (k, lbl, list, fixed) => `<h3 class="sec">${lbl}</h3><div class="msg"><div class="chips">${list.map(p => `<span class="chip">${esc(p.name)} <span class="am">${esc(p.id)}</span>${fixed ? '' : ` <button class="xbtn" data-fn="roleOff" data-arg="${k}|${esc(p.id)}">✕</button>`}</span>`).join('') || '<span class="am">—</span>'}</div>
       ${fixed ? '' : `<form class="row2 roleAdd" data-role="${k}" style="margin-top:8px"><input name="id" placeholder="编号 ID" autocomplete="off"><button class="btn sm">${t('roleAdd')}</button></form>`}</div>`;
-    el.innerHTML = (d.superSet ? '' : `<div class="hint" style="margin:0 16px 10px;color:var(--red)">${t('roleNoSuper')}</div>`) +
+    el.innerHTML = warnHtml(d.warnings) +
       sec('super', t('roleSuper'), d.super) + sec('admin', t('roleAdmin'), d.admin) + sec('verifier', t('roleVerifier'), d.verifier) + sec('scanner', t('roleScanner'), d.scanner) + sec('leader', t('roleLeader'), d.leader) +
       `<h3 class="sec">${t('roleSched')}</h3><div class="msg"><form id="schF"><div class="row2"><input name="id" placeholder="编号 ID" required><input name="d" type="date" value="${localDate()}"></div>
         <label>${t('roleDates')}</label><input name="more" placeholder="2027-01-09, 2027-01-16"><button class="btn sm" style="margin-top:8px">${t('roleSchedAdd')}</button></form>
         <div class="group" style="margin-top:10px">${d.schedule.map(s => `<div class="item"><span style="flex:1"><b>${esc(dayLbl(s.date))}</b> · ${esc(s.name)} <span class="am">${esc(s.id)}</span></span><button class="xbtn" data-fn="schDel" data-arg="${s.row}">✕</button></div>`).join('') || '<div class="empty">—</div>'}</div></div>`;
-    el.querySelectorAll('.roleAdd').forEach(f => f.onsubmit = async e => { e.preventDefault(); try { await api('finSetRole', { role: f.dataset.role, memberId: f.id.value.trim(), on: true }); rolesV(); } catch (err) { toast(errMsg(err)); } });
+    el.querySelectorAll('.roleAdd').forEach(f => f.onsubmit = async e => { e.preventDefault(); const role = f.dataset.role, id = f.id.value.trim();
+      try { const r = await api('finSetRole', { role, memberId: id, on: true }); rolesV(); showRoleWarn(r && r.warnings, role, id); } catch (err) { toast(errMsg(err)); } });
     $('#schF').onsubmit = async e => { e.preventDefault(); const f = e.target, dates = [f.d.value].concat(f.more.value.split(/[,，\s]+/).filter(Boolean));
       try { await api('finSchedule', { memberId: f.id.value.trim(), dates }); rolesV(); } catch (err) { toast(errMsg(err)); } };
   }).catch(e => { const el = $('#rlb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
 }
+const warnHtml = w => (w && w.length) ? `<div class="msg rwarn"><b>⚠️ ${t('roleWarnT')}</b>${w.map(x => `<div class="rw ${x.level}">${x.level === 'red' ? '⛔' : '⚠️'} ${esc(x.msg)}</div>`).join('')}</div>` : `<div class="msg rwarn ok">✅ ${t('roleWarnOk')}</div>`;
+function showRoleWarn(w, role, id) {
+  w = (w || []).filter(x => x.who === id || x.level === 'red'); if (!w.length) return;
+  openSheet('⚠️ ' + t('roleWarnT'), `${w.map(x => `<div class="rw ${x.level}">${x.level === 'red' ? '⛔' : '⚠️'} ${esc(x.msg)}</div>`).join('')}
+    <div class="row2" style="margin-top:14px"><button class="btn ghost" data-fn="roleUndo" data-arg="${esc(role + '|' + id)}">${t('roleUndo')}</button><button class="btn" data-fn="closeSheetX">${t('roleKeep')}</button></div>`);
+}
+FN.closeSheetX = () => closeSheet();
+FN.roleUndo = async a => { closeSheet(); await FN.roleOff(a); };
 FN.roleOff = async a => { const [role, id] = a.split('|'); try { await api('finSetRole', { role, memberId: id, on: false }); rolesV(); } catch (e) { toast(errMsg(e)); } };
 FN.schDel = async row => { try { await api('finSchedule', { del: row }); rolesV(); } catch (e) { toast(errMsg(e)); } };
 function auditV() {
@@ -4710,6 +4719,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .vcard .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.vgrid>div{background:#FFF8E6;border-radius:10px;padding:6px 8px}.vgrid span{display:block;font-size:11px;color:#6B4A1F}
 .vgrid .warnv{background:#fdecea}.vimg img{width:100%;border-radius:12px;margin-top:8px;cursor:zoom-in}
 .fintot{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:8px 16px 12px}.fintot>div{background:#FBE7A6;border-radius:12px;padding:8px 10px}.fintot span{display:block;font-size:11.5px;color:#6B4A1F}.fintot b{font-size:16px}
+.rwarn{margin:0 16px 12px}.rwarn.ok{background:#e8f5e9}.rw{margin-top:8px;font-size:13.5px;line-height:1.5;padding:8px 10px;border-radius:10px;background:#FFF3CF}.rw.red{background:#fdecea;color:#8b1a14}
 .stkrow{display:flex;gap:6px;padding:0 14px 10px;border-bottom:1px solid #f0e3c0}.xbtn{border:0;background:none;color:var(--red);font-size:14px;cursor:pointer}.rno{margin-left:6px;border:0;cursor:pointer}
 @media print{.rprint .rcpt{border:0;width:72mm}}
 </style>`);
@@ -4757,7 +4767,7 @@ demo2 = function (action, d) {
     case 'finCashInfo': return { date: d.date || localDate(), expect: 420, closes: [] };
     case 'finCashClose': return { expect: 420, diff: (Number(d.actual) || 0) - 420 };
     case 'finEventSummary': return { due: 1280, paid: 1100, pending: 90, unpaid: 90, byMethod: { DuitNow: 640, 银行转账: 310, 现金: 150 }, unpaidList: [{ memberId: '100014', name: '李福安', fee: 90, key: 'k' }], pendingList: [] };
-    case 'finRoles': return { super: [{ id: '100002', name: '陈道明' }], admin: [{ id: '100002', name: '陈道明' }, { id: '100003', name: '黃善信' }], verifier: [{ id: '100011', name: '周慧心' }], scanner: [], leader: [{ id: '100007', name: '林正陽' }],
+    case 'finRoles': return { warnings: [{ level: 'yellow', who: '', msg: '只有一个超级管理员（陈道明（100002））。他不在或离职时，没有人能作废、退款、改身份。建议再设一个信得过的人当后备。' }], super: [{ id: '100002', name: '陈道明' }], admin: [{ id: '100002', name: '陈道明' }, { id: '100003', name: '黃善信' }], verifier: [{ id: '100011', name: '周慧心' }], scanner: [], leader: [{ id: '100007', name: '林正陽' }],
       schedule: [{ row: 2, id: '100009', name: '林妙音', role: '扫描员', date: localDate() }], superSet: true };
     case 'finSetRole': case 'finSchedule': case 'finVoid': return true;
     case 'finAudit': return [{ time: localDate() + ' 08:41', who: '周慧心（100011）', act: '确认付款', target: 'Y1', detail: 'RM30 收据 ' + DM2.rc[0].no }, { time: localDate() + ' 08:30', who: '陈道明（100002）', act: '进货', target: 'I1', detail: '心经 +20 @RM8 · 佛具店' }];
