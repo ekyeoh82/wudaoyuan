@@ -1,6 +1,6 @@
 // 更新前端后，把版本号 +1，员工手机会自动拿到新版
-const V = 'wdy-v15';
-const SHELL = ['./', 'index.html', 'config.js', 'lib/qrcode.js', 'manifest.webmanifest',
+const V = 'wdy-v16';
+const SHELL = ['./', 'index.html', 'config.js', 'lib/qrcode.js', 'lib/jsQR.js', 'manifest.webmanifest',
   'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

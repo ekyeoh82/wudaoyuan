@@ -4186,6 +4186,588 @@ demo2 = function (action, d) {
   return r;
 };
 
+
+/* ================= v15：付款凭证 · 收据 · 餐券 · 扫描 · 核对 · 账务 · 身份 · 库存 ================= */
+Object.assign(I18N.zh, {
+  bills: '付款', billsT: '💳 我的账单', billsNone: '没有要付的账单 🙏', billPay: '付款 / 上传凭证', billPending: '⏳ 待核对', billPaid: '✅ 已缴', billClosed: '已截止',
+  billPick: '选要付的账单（一次转账可以付几笔）', billTotal: '合计', payInfoT: '道场付款资料', payMethod: '付款方式', payProof: '付款截图', payRef: '参考号码 / 交易号码',
+  payAmount: '转账金额 (RM)', payDate: '转账日期', paySend: '交出付款凭证', paySent: '✅ 已交出，等核对后会发收据给你', payHist: '付款记录', payCancel: '撤回',
+  payRejected: '⚠️ 被退回', payNeedPick: '请先选账单', copy: '复制', copied: '已复制', payDl: '截止', payVerifyNote: '核对后才算缴费，收据会自动发到「我的收据」。',
+  rcpts: '收据', rcptT: '🧾 我的收据', rcptNone: '还没有收据', rcptNo: '收据号码', rcptPayer: '付款人', rcptMember: '会员编号', rcptMethod: '付款方式', rcptBy: '确认人',
+  rcptTotal: '合计 TOTAL', rcptItems: '项', rcptPrint: '🖨️ 打印 / 存成 PDF', rcptCopy: '副本 COPY', rcptScan: '扫描 QR 核对收据真假', rcptVoid: '已作废', rcptRefund: '已退款',
+  tickets: '我的券', ticketT: '🎫 餐券 / 领取券', ticketNone: '没有餐券或领取券', ticketShow: '给发放的师兄姐扫这个 QR', ticketUnpaid: '还没缴费，先去付款', ticketPicked: '已领取',
+  vfT: '收据核对', vfOk: '✅ 真的收据', vfBad: '❌ 查无此收据', vfBadSub: '这张收据不是道场系统开出的，或号码被改过。', vfVoid: '❌ 这张收据已作废', vfRefund: '⚠️ 这张收据已退款',
+  scan: '扫描', scanT: '📷 扫描', scanHint: '对准餐券、领取券或收据上的 QR', scanManual: '扫不到？输入券上的号码', scanGive: '✅ 发放', scanGiven: '已发放',
+  scanNotPaid: '❌ 还没缴费', scanPicked: '⚠️ 已经领过了', scanCancel: '❌ 已取消', scanWrongDay: '⚠️ 不是今天的', scanAgain: '扫下一张', scanNoCam: '打不开相机，请允许相机权限，或输入号码',
+  err_NEED_PROOF: '请上传付款截图', err_NEED_REF: '请填参考号码', err_ALREADY_PAID: '已经缴过了', err_ALREADY_PENDING: '付款凭证正在核对中，暂时不能改', err_BAD_TICKET: '这不是有效的券',
+  err_NOT_PAID: '还没缴费', err_ALREADY_PICKED: '已经领过了', err_CANCELLED: '已取消', err_HAS_RECEIPT: '已开收据，要取消请超级管理员作废收据', err_SELF_SUPER: '不能取消自己的超级管理员',
+  vr: '核对', vrT: '🧾 核对付款', vrPending: '待核对', vrDone: '已确认', vrBack: '已退回', vrNone: '没有待核对的付款 🙏', vrToday: '今天法會', vrDup: '⚠️ 参考号码重复', vrMis: '⚠️ 金额跟应缴不一样',
+  vrDue: '应缴', vrGot: '转账', vrView: '看截图', vrOk: '确认', vrOkAmt: '实收金额 (RM)', vrNo: '退回', vrWhy: '退回原因（会员看得到）', vrOnsite: '🖨️ 现场核对名单', vrOnsiteT: '现场核对名单',
+  vrUnpaid: '还没缴', vrConfirmed: '✅ 已确认，收据已开', fin: '账务', finT: '💰 账务', finReport: '对账', finCash: '收款', finClose: '现金日结', finExport: '⬇️ 导出 Excel (CSV)',
+  finFrom: '从', finTo: '到', finTotal: '总收', finRefunds: '退款', finByMethod: '按付款方式', finBySrc: '按项目', finList: '收据明细', finSearch: '会员编号 / 电话 / 名字',
+  finCollect: '收款（现金或其他）', finCollected: '✅ 已收款，收据已开', finExpect: '系统应收现金', finActual: '实际点到的现金', finHandTo: '交给谁', finCloseSave: '保存日结', finDiff: '差额',
+  finVoidBtn: '作废', finRefundBtn: '退款', finVoidWhy: '原因（必填）', finReprint: '补印', roles: '身份', rolesT: '👑 身份与排班', roleSuper: '超级管理员', roleAdmin: '管理员', roleVerifier: '核对员',
+  roleScanner: '扫描员（固定）', roleLeader: '组长', roleAdd: '+ 加人', roleSched: '扫描员排班（轮流）', roleSchedAdd: '+ 排班', roleDates: '日期（可以选几天）', audit: '操作记录',
+  roleNoSuper: '还没有超级管理员：现在所有管理员都有全部权限。请先把自己设成超级管理员。', stockIn: '📦 进货', stockCount: '盘点', stockLog: '记录', stockQty: '进几多', stockCost: '买价（每个 RM）',
+  stockSupplier: '哪里买的', stockActual: '实际点到几多', stockWhy: '原因（必填，例如：破了、少了）', stockLow: '快没货', evMoney: '💰 结账', evMoneyT: '法會结账', paidMark: '收款',
+});
+Object.assign(I18N.en, {
+  bills: 'Pay', billsT: '💳 My bills', billsNone: 'Nothing to pay 🙏', billPay: 'Pay / upload proof', billPending: '⏳ Checking', billPaid: '✅ Paid', billClosed: 'Closed',
+  billPick: 'Pick bills to pay (one transfer can cover several)', billTotal: 'Total', payInfoT: 'Payment details', payMethod: 'Method', payProof: 'Payment screenshot', payRef: 'Reference / transaction no.',
+  payAmount: 'Amount transferred (RM)', payDate: 'Transfer date', paySend: 'Submit proof', paySent: '✅ Submitted. You will get a receipt after it is checked.', payHist: 'Payment history', payCancel: 'Withdraw',
+  payRejected: '⚠️ Returned', payNeedPick: 'Pick a bill first', copy: 'Copy', copied: 'Copied', payDl: 'Deadline', payVerifyNote: 'Payment counts after it is checked. The receipt goes to My receipts.',
+  rcpts: 'Receipts', rcptT: '🧾 My receipts', rcptNone: 'No receipts yet', rcptNo: 'Receipt no.', rcptPayer: 'Paid by', rcptMember: 'Member ID', rcptMethod: 'Method', rcptBy: 'Confirmed by',
+  rcptTotal: 'TOTAL', rcptItems: 'items', rcptPrint: '🖨️ Print / save PDF', rcptCopy: 'COPY', rcptScan: 'Scan QR to check this receipt', rcptVoid: 'Voided', rcptRefund: 'Refunded',
+  tickets: 'Tickets', ticketT: '🎫 Meal & pickup tickets', ticketNone: 'No tickets', ticketShow: 'Show this QR to the volunteer', ticketUnpaid: 'Not paid yet, please pay first', ticketPicked: 'Collected',
+  vfT: 'Receipt check', vfOk: '✅ Genuine receipt', vfBad: '❌ Receipt not found', vfBadSub: 'This receipt was not issued by the centre, or its number was changed.', vfVoid: '❌ This receipt was voided', vfRefund: '⚠️ This receipt was refunded',
+  scan: 'Scan', scanT: '📷 Scan', scanHint: 'Point at a meal ticket, pickup ticket or receipt QR', scanManual: 'Can’t scan? Type the ticket code', scanGive: '✅ Hand out', scanGiven: 'Handed out',
+  scanNotPaid: '❌ Not paid', scanPicked: '⚠️ Already collected', scanCancel: '❌ Cancelled', scanWrongDay: '⚠️ Not for today', scanAgain: 'Scan next', scanNoCam: 'Camera unavailable. Allow camera access, or type the code.',
+  err_NEED_PROOF: 'Please upload the payment screenshot', err_NEED_REF: 'Please enter the reference number', err_ALREADY_PAID: 'Already paid', err_ALREADY_PENDING: 'Payment is being checked; changes are locked', err_BAD_TICKET: 'Not a valid ticket',
+  err_NOT_PAID: 'Not paid yet', err_ALREADY_PICKED: 'Already collected', err_CANCELLED: 'Cancelled', err_HAS_RECEIPT: 'A receipt was issued. A super admin must void it.', err_SELF_SUPER: 'You cannot remove your own super admin role',
+  vr: 'Verify', vrT: '🧾 Verify payments', vrPending: 'Pending', vrDone: 'Confirmed', vrBack: 'Returned', vrNone: 'Nothing to verify 🙏', vrToday: 'Today', vrDup: '⚠️ Duplicate reference', vrMis: '⚠️ Amount differs',
+  vrDue: 'Due', vrGot: 'Paid', vrView: 'View screenshot', vrOk: 'Confirm', vrOkAmt: 'Amount received (RM)', vrNo: 'Return', vrWhy: 'Reason (member will see it)', vrOnsite: '🖨️ On-site check list', vrOnsiteT: 'On-site check list',
+  vrUnpaid: 'Unpaid', vrConfirmed: '✅ Confirmed, receipt issued', fin: 'Finance', finT: '💰 Finance', finReport: 'Reconcile', finCash: 'Collect', finClose: 'Cash close', finExport: '⬇️ Export (CSV)',
+  finFrom: 'From', finTo: 'To', finTotal: 'Total', finRefunds: 'Refunds', finByMethod: 'By method', finBySrc: 'By item', finList: 'Receipts', finSearch: 'Member ID / phone / name',
+  finCollect: 'Collect payment', finCollected: '✅ Collected, receipt issued', finExpect: 'Expected cash', finActual: 'Cash counted', finHandTo: 'Handed to', finCloseSave: 'Save cash close', finDiff: 'Difference',
+  finVoidBtn: 'Void', finRefundBtn: 'Refund', finVoidWhy: 'Reason (required)', finReprint: 'Reprint', roles: 'Roles', rolesT: '👑 Roles & rota', roleSuper: 'Super admin', roleAdmin: 'Admin', roleVerifier: 'Verifier',
+  roleScanner: 'Scanner (fixed)', roleLeader: 'Team leader', roleAdd: '+ Add', roleSched: 'Scanner rota', roleSchedAdd: '+ Schedule', roleDates: 'Dates (pick several)', audit: 'Activity log',
+  roleNoSuper: 'No super admin yet: all admins have full rights. Make yourself super admin first.', stockIn: '📦 Stock in', stockCount: 'Count', stockLog: 'Log', stockQty: 'Quantity in', stockCost: 'Cost each (RM)',
+  stockSupplier: 'Supplier', stockActual: 'Actual count', stockWhy: 'Reason (required)', stockLow: 'Low stock', evMoney: '💰 Settle', evMoneyT: 'Event settlement', paidMark: 'Collect',
+});
+const RM = n => 'RM' + (Number(n) || 0).toFixed(2);
+const roles = () => (S.me && S.me.roles) || {};
+
+/* ---------- 路由 ---------- */
+const V15 = { bills: () => billsView(), receipts: () => rcptsView(), tickets: () => ticketsView(), scan: () => scanView(), verify: () => verifyView(), fin: () => finView(), roles: () => rolesView() };
+const _render15 = render;
+render = function () {
+  if (S.me && V15[S.tab]) { stopScan(); $('#tabs').hidden = false; renderTabs(); V15[S.tab](); window.scrollTo(0, 0); return; }
+  stopScan(); _render15();
+};
+const go15 = k => { S.tab = k; render(); };
+const _openLink15 = openLink;
+openLink = function (l) { const k = String(l || '').replace('#', ''); if (/^rc=/.test(k)) return; if (V15[k]) return go15(k); if (k === 'admin-shop') { S.tab = 'admin'; S.asub = 'shop'; return render(); } _openLink15(l); };
+Object.assign(ACTIONS, { goBills: () => go15('bills'), goRcpts: () => go15('receipts'), goTickets: () => go15('tickets'), goScan: () => go15('scan'), goVerify: () => go15('verify'), goFin: () => go15('fin'), goRoles: () => go15('roles') });
+const topBar = (title, right) => `<header class="top"><button class="iconbtn" data-act="goHome15">‹</button><div class="title">${title}</div>${right || ''}</header>`;
+ACTIONS.goHome15 = () => go15('home');
+
+/* ---------- 首页宫格 ---------- */
+const _homeView15 = homeView;
+homeView = function () {
+  _homeView15();
+  const g = document.querySelector('#app .grid'); if (!g || g.querySelector('[data-act="goBills"]')) return;
+  const tile = (act, ic, lbl, badge) => `<button class="gi" data-act="${act}"><span class="ic" style="font-size:22px">${ic}</span>${lbl}${badge ? `<span class="nb gnb" id="${badge}" hidden></span>` : ''}</button>`;
+  let h = tile('goBills', '💳', t('bills'), 'nbBills') + tile('goTickets', '🎫', t('tickets'));
+  const r = roles();
+  if (r.scanner) h += tile('goScan', '📷', t('scan'));
+  if (r.verifier) h += tile('goVerify', '🧾', t('vr'), 'nbVerify');
+  if (r.cashier) h += tile('goFin', '💰', t('fin'));
+  if (r.super) h += tile('goRoles', '👑', t('roles'));
+  g.insertAdjacentHTML('beforeend', h);
+  api('payBills').then(d => { const n = d.bills.filter(b => !b.paid && !b.pending && !b.closed).length, el = $('#nbBills'); if (el && n) { el.hidden = false; el.textContent = n; } }).catch(() => {});
+  if (r.verifier) api('finPending', {}).then(l => { const el = $('#nbVerify'); if (el && l.length) { el.hidden = false; el.textContent = l.length > 99 ? '99+' : l.length; } }).catch(() => {});
+};
+const _meView15 = meView;
+meView = function () {
+  _meView15();
+  const j = document.querySelector('#app [data-fn="rulesShow"]');
+  if (j && !document.querySelector('#app [data-act="goRcpts"]')) j.insertAdjacentHTML('afterend', `<button class="item" data-act="goRcpts"><span class="ic" style="font-size:18px">🧾</span><span>${t('rcptT').slice(3)}</span><span class="r">${chev}</span></button>
+    <button class="item" data-act="goBills"><span class="ic" style="font-size:18px">💳</span><span>${t('billsT').slice(3)}</span><span class="r">${chev}</span></button>`);
+};
+
+/* ---------- 会员：账单 + 付款凭证 ---------- */
+function billsView() {
+  $('#app').innerHTML = topBar(t('billsT'), `<button class="btn ghost sm" data-act="goRcpts">🧾 ${t('rcpts')}</button>`) + `<div id="bb">${loader}</div>`;
+  api('payBills').then(d => {
+    S.payData = d; const el = $('#bb'); if (!el) return;
+    const open = d.bills.filter(b => !b.paid), canPay = open.filter(b => !b.pending && !b.closed);
+    const row = b => `<label class="item bill"><input type="checkbox" value="${esc(b.key)}" data-due="${b.due}" ${b.pending || b.closed ? 'disabled' : ''} ${S.payPre && S.payPre.indexOf(b.key) >= 0 ? 'checked' : ''}>
+      <span style="flex:1"><b>${esc(b.label)}</b><div class="am">${esc(b.src)} · ${esc(dayLbl(b.date))}${b.deadline && !b.pending ? ` · ${t('payDl')} ${esc(dtDisp(b.deadline))}` : ''}</div></span>
+      <span style="text-align:right"><b>${RM(b.due)}</b><div>${b.pending ? `<span class="tag warn">${t('billPending')}</span>` : b.closed ? `<span class="tag">${t('billClosed')}</span>` : ''}</div></span></label>`;
+    const hist = d.history.map(p => `<div class="item"><span style="flex:1"><b>${esc(p.method)} ${RM(p.amount)}</b><div class="am">${esc(p.time)} · ${esc(p.ref)}</div>
+      ${p.status === '已退回' ? `<div class="am" style="color:var(--red)">${t('payRejected')}：${esc(p.why)}</div>` : ''}${p.bills.map(x => `<div class="am">· ${esc(x.label)}</div>`).join('')}</span>
+      <span style="text-align:right"><span class="tag ${p.status === '已确认' ? 'ok' : p.status === '待核对' ? 'warn' : p.status === '已退回' ? 'bad' : ''}">${esc(p.status)}</span>
+      ${p.status === '待核对' ? `<div><button class="btn ghost sm" data-fn="payCancel" data-arg="${esc(p.id)}" style="margin-top:6px">${t('payCancel')}</button></div>` : ''}
+      ${p.receipt ? `<div><button class="btn ghost sm" data-fn="rcptOpen" data-arg="${esc(p.receipt)}" style="margin-top:6px">🧾</button></div>` : ''}</span></div>`).join('');
+    el.innerHTML = (open.length ? `<div class="hint" style="margin:0 16px 8px">${t('billPick')}</div><div class="group">${open.map(row).join('')}</div>
+      <div class="paybar"><span>${t('billTotal')} <b id="payTot">RM0.00</b></span><button class="btn" data-fn="payForm" ${canPay.length ? '' : 'disabled'}>${t('billPay')}</button></div>
+      <div class="hint" style="margin:0 16px 12px">${t('payVerifyNote')}</div>` : `<div class="empty">${t('billsNone')}</div>`) +
+      (hist ? `<h3 class="sec">${t('payHist')}</h3><div class="group">${hist}</div>` : '');
+    const upd = () => { const v = [...el.querySelectorAll('.bill input:checked')].reduce((n, i) => n + Number(i.dataset.due), 0); const x = $('#payTot'); if (x) x.textContent = RM(v); };
+    el.querySelectorAll('.bill input').forEach(i => i.onchange = upd); upd(); S.payPre = null;
+  }).catch(e => { const el = $('#bb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+const copyBtn = v => v ? `<button type="button" class="btn ghost sm" data-copy="${esc(v)}">${t('copy')}</button>` : '';
+FN.payForm = () => {
+  const keys = [...document.querySelectorAll('#bb .bill input:checked')].map(i => i.value);
+  if (!keys.length) return toast(t('payNeedPick'));
+  const d = S.payData, inf = d.info, due = d.bills.filter(b => keys.indexOf(b.key) >= 0).reduce((n, b) => n + b.due, 0);
+  const line = (k, v) => v ? `<div class="pinf"><span>${k}</span><b>${esc(v)}</b>${copyBtn(v)}</div>` : '';
+  const qr = id => id ? `<img class="payqr" src="${esc(driveImg(id))}" alt="">` : '';
+  openSheet(t('billPay'), `<div class="payinfo"><div class="am" style="margin-bottom:6px"><b>${t('payInfoT')}</b></div>
+      ${line('银行 Bank', inf.bank)}${line('户口名称', inf.accName)}${line('户口号码', inf.accNo)}${line('DuitNow', inf.duitnow)}${qr(inf.duitnowQr)}${line('TNG', inf.tng)}${qr(inf.tngQr)}
+      ${inf.note ? `<div class="hint">${esc(inf.note)}</div>` : ''}</div>
+    <form id="payF"><label>${t('payMethod')}</label><select name="method">${inf.methods.map(x => `<option>${esc(x)}</option>`).join('')}</select>
+      <label>${t('payAmount')}</label><input name="amount" type="number" step="0.01" min="0" value="${due.toFixed(2)}" required>
+      <label>${t('payRef')}</label><input name="ref" required maxlength="60" autocomplete="off">
+      <label>${t('payDate')}</label><input name="payDate" type="date" value="${localDate()}" required>
+      <label>${t('payProof')}</label><input name="proof" type="file" accept="image/*" required>
+      <button class="btn block" style="margin-top:12px">${t('paySend')}</button><div class="err" id="payErr"></div></form>`, () => {
+    document.querySelectorAll('#sheetBody [data-copy]').forEach(b => b.onclick = () => { try { navigator.clipboard.writeText(b.dataset.copy); toast(t('copied')); } catch (e) {} });
+    $('#payF').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, bt = f.querySelector('button.block'); bt.disabled = true; $('#payErr').textContent = '';
+      try {
+        const file = f.proof.files[0]; if (!file) throw new Error('NEED_PROOF');
+        const data = await resizeImage(file, 1600);
+        await api('paySubmit', { keys, method: f.method.value, amount: Number(f.amount.value), ref: f.ref.value.trim(), payDate: f.payDate.value, proof: { name: file.name, mime: 'image/jpeg', data } });
+        closeSheet(); toast(t('paySent')); billsView();
+      } catch (err) { $('#payErr').textContent = errMsg(err); bt.disabled = false; }
+    };
+  });
+};
+FN.payCancel = async id => { try { await api('payCancel', { id }); billsView(); } catch (e) { toast(errMsg(e)); } };
+
+/* ---------- 收据 ---------- */
+const verifyUrl = r => location.origin + location.pathname + '#rc=' + encodeURIComponent(r.no) + '.' + r.code;
+function rcptHtml(head, r, copy) {
+  const st = r.status === '有效' ? '' : `<div class="rstamp">${r.status === '已退款' ? t('rcptRefund') : t('rcptVoid')}</div>`;
+  return `<div class="rcpt">${copy ? `<div class="rcopy">${t('rcptCopy')}</div>` : ''}${st}
+    <img class="rlogo" src="icons/logo.png" alt=""><div class="rtitle">${esc(head.title)}</div>
+    ${head.addr ? `<div class="rsm">${esc(head.addr)}</div>` : ''}${head.phone ? `<div class="rsm">Tel: ${esc(head.phone)}</div>` : ''}
+    <div class="rdash"></div><div class="rrow"><span>${t('rcptNo')}</span><b>${esc(r.no)}</b></div><div class="rrow"><span>${esc(r.time)}</span></div>
+    <div class="rdash"></div>${r.items.map(x => `<div class="ritem"><span>${esc(x.label)}</span><span>${(Number(x.amount) || 0).toFixed(2)}</span></div>`).join('')}
+    <div class="rdash"></div><div class="rrow rtot"><span>${t('rcptTotal')}</span><b>${(r.amount).toFixed(2)}</b></div>
+    <div class="rrow"><span>${r.items.length} ${t('rcptItems')}</span></div>
+    <div class="rrow"><span>${t('rcptMethod')}</span><span>${esc(r.method)}</span></div>${r.ref ? `<div class="rrow"><span>Ref</span><span>${esc(r.ref)}</span></div>` : ''}
+    <div class="rdash"></div><div class="rrow"><span>${t('rcptPayer')}</span><span>${esc(r.payer)}</span></div>
+    <div class="rrow"><span>${t('rcptMember')}</span><span>${esc(String(r.memberId).replace(/^(.{2}).*(.{2})$/, '$1**$2'))}</span></div>
+    <div class="rrow"><span>${t('rcptBy')}</span><span>${esc(r.by.replace(/（.*）/, ''))}</span></div>
+    <div class="rdash"></div><div class="rqr">${r.code ? qrSvg(verifyUrl(r)) : ''}</div><div class="rsm">${t('rcptScan')}</div>
+    <div class="rthanks">${esc(head.footer)}</div></div>`;
+}
+function rcptsView() {
+  $('#app').innerHTML = topBar(t('rcptT')) + `<div id="rb">${loader}</div>`;
+  api('myReceipts').then(d => {
+    S.rcpts = d; const el = $('#rb'); if (!el) return;
+    el.innerHTML = d.list.length ? `<div class="group">${d.list.map(r => `<button class="item" data-fn="rcptOpen" data-arg="${esc(r.no)}"><span style="flex:1;text-align:left"><b>${esc(r.no)}</b>
+      <div class="am">${esc(r.time)} · ${esc(r.method)} · ${r.items.map(x => esc(x.label)).join('、')}</div></span>
+      <span style="text-align:right"><b>${RM(r.amount)}</b>${r.status !== '有效' ? `<div><span class="tag bad">${esc(r.status)}</span></div>` : ''}</span>${chev}</button>`).join('')}</div>` : `<div class="empty">${t('rcptNone')}</div>`;
+  }).catch(e => { const el = $('#rb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+FN.rcptOpen = async no => {
+  openSheet('🧾 ' + no, loader);
+  try {
+    const d = await api('receiptGet', { no }); S.rcptCur = d;
+    $('#sheetBody').innerHTML = `<div class="rwrap">${rcptHtml(d.head, d.r, d.r.prints > 0)}</div><button class="btn block" data-fn="rcptPrint" style="margin-top:12px">${t('rcptPrint')}</button>
+      ${roles().super && d.r.status === '有效' ? `<div class="row2" style="margin-top:8px"><button class="btn ghost" data-fn="finVoid" data-arg="${esc(no)}">${t('finVoidBtn')}</button><button class="btn ghost" data-fn="finRefund" data-arg="${esc(no)}">${t('finRefundBtn')}</button></div>` : ''}`;
+  } catch (e) { sheetErr(e); }
+};
+FN.rcptPrint = async () => {
+  const d = S.rcptCur; if (!d) return;
+  let n = 1; try { n = (await api('receiptPrinted', { no: d.r.no })).prints; } catch (e) {}
+  d.r.prints = n; openPrint(`<div class="rprint">${rcptHtml(d.head, d.r, n > 1)}</div>`);
+};
+
+/* ---------- 餐券 / 领取券 ---------- */
+function ticketsView() {
+  $('#app').innerHTML = topBar(t('ticketT')) + `<div id="tb">${loader}</div>`;
+  api('myTickets').then(l => {
+    const el = $('#tb'); if (!el) return;
+    el.innerHTML = l.length ? `<div class="hint" style="margin:0 16px 10px">${t('ticketShow')}</div>` + l.map(x => `<div class="ticket ${x.picked ? 'used' : ''}">
+      <div class="tkl"><b>${esc(x.title)}</b><div class="am">📅 ${esc(dayLbl(x.date))}${x.sub ? ' · ' + esc(x.sub) : ''}</div>
+        <div style="margin-top:6px">${x.picked ? `<span class="tag">${t('ticketPicked')}</span>` : x.paid ? `<span class="tag ok">${x.fee ? t('billPaid') : '✅'}</span>` : `<span class="tag bad">${t('ticketUnpaid')}</span>`}</div>
+        ${!x.paid && !x.picked ? `<button class="btn sm" style="margin-top:8px" data-act="goBills">💳 ${t('bills')}</button>` : ''}</div>
+      <div class="tkq">${x.picked ? '✓' : qrSvg(x.code)}<div class="tkc">${esc(x.code.split(':')[2])}</div></div></div>`).join('') : `<div class="empty">${t('ticketNone')}</div>`;
+  }).catch(e => { const el = $('#tb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+
+/* ---------- 收据真假（扫 QR 打开，不用登录） ---------- */
+async function verifyReceiptShow(no, code) {
+  document.body.insertAdjacentHTML('beforeend', `<div id="vfBox" class="rgate"><div class="rbox"><div class="rtop"><img src="icons/logo.png" alt=""><div>${t('vfT')}</div><button class="iconbtn" data-fn="vfClose">✕</button></div><div class="rbody" id="vfBody">${loader}</div></div></div>`);
+  try {
+    const r = await api('receiptVerify', { no, code });
+    const b = $('#vfBody'); if (!b) return;
+    if (!r.valid) { b.innerHTML = `<div class="vfres bad"><div class="vfic">✕</div><h3>${t('vfBad')}</h3><p>${t('vfBadSub')}</p><p class="am">${esc(no)}</p></div>`; return; }
+    const ok = r.status === '有效';
+    b.innerHTML = `<div class="vfres ${ok ? 'good' : 'bad'}"><div class="vfic">${ok ? '✓' : '!'}</div><h3>${ok ? t('vfOk') : r.status === '已退款' ? t('vfRefund') : t('vfVoid')}</h3>
+      ${!ok && r.why ? `<p>${esc(r.why)}</p>` : ''}</div>
+      <div class="group"><div class="item"><span>${t('rcptNo')}</span><b style="margin-left:auto">${esc(r.no)}</b></div><div class="item"><span>${t('rcptPayer')}</span><b style="margin-left:auto">${esc(r.payer)}</b></div>
+      <div class="item"><span>${esc(r.time)}</span><b style="margin-left:auto">${RM(r.amount)}</b></div><div class="item"><span>${t('rcptMethod')}</span><b style="margin-left:auto">${esc(r.method)}</b></div>
+      ${r.items.map(x => `<div class="item"><span class="am">${esc(x.label)}</span><span style="margin-left:auto">${RM(x.amount)}</span></div>`).join('')}</div>`;
+  } catch (e) { const b = $('#vfBody'); if (b) b.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; }
+}
+FN.vfClose = () => { const x = $('#vfBox'); if (x) x.remove(); if (/^#rc=/.test(location.hash)) history.replaceState(null, '', location.pathname); };
+function checkRcHash() { const m = /^#rc=([^.]+)\.([A-Z0-9]+)/i.exec(location.hash); if (m && !$('#vfBox')) verifyReceiptShow(decodeURIComponent(m[1]), m[2]); return !!m; }
+window.addEventListener('hashchange', checkRcHash);
+setTimeout(checkRcHash, 700);
+
+/* ---------- 扫描（餐券 / 领取券 / 收据） ---------- */
+const SCAN = { stream: null, raf: 0, busy: false };
+function loadJsQR() { if (window.jsQR) return Promise.resolve(); return loadJsQR.p || (loadJsQR.p = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'lib/jsQR.js'; s.onload = res; s.onerror = () => { loadJsQR.p = null; rej(new Error('NETWORK')); }; document.head.appendChild(s); })); }
+function stopScan() { cancelAnimationFrame(SCAN.raf); if (SCAN.stream) SCAN.stream.getTracks().forEach(x => x.stop()); SCAN.stream = null; }
+function scanView() {
+  $('#app').innerHTML = topBar(t('scanT')) + `<div class="scanbox"><video id="scVid" playsinline muted></video><div class="scanframe"></div></div>
+    <div class="hint" style="text-align:center;margin:8px 16px">${t('scanHint')}</div><div id="scRes" style="margin:0 16px"></div>
+    <form id="scMan" style="margin:12px 16px"><label>${t('scanManual')}</label><div class="row2"><input name="c" placeholder="WDY:M:… / O… / P…" autocomplete="off"><button class="btn">OK</button></div></form>`;
+  $('#scMan').onsubmit = e => { e.preventDefault(); const v = e.target.c.value.trim(); if (v) scanHandle(v); };
+  startScan();
+}
+async function startScan() {
+  try {
+    await loadJsQR();
+    SCAN.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const v = $('#scVid'); if (!v) return stopScan(); v.srcObject = SCAN.stream; await v.play();
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    const tick = () => {
+      if (!SCAN.stream || !$('#scVid')) return;
+      if (!SCAN.busy && v.readyState >= 2) {
+        const w = 480, h = Math.round(v.videoHeight / v.videoWidth * w) || 360; c.width = w; c.height = h; g.drawImage(v, 0, 0, w, h);
+        const q = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+        if (q && q.data) scanHandle(q.data);
+      }
+      SCAN.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { const r = $('#scRes'); if (r) r.innerHTML = `<div class="hint">${t('scanNoCam')}</div>`; }
+}
+async function scanHandle(code) {
+  if (SCAN.busy) return; SCAN.busy = true;
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  const r = $('#scRes'); if (!r) return;
+  const m = /#rc=([^.]+)\.([A-Z0-9]+)/i.exec(code);
+  if (m) { SCAN.busy = false; return verifyReceiptShow(decodeURIComponent(m[1]), m[2]); }
+  code = code.trim();
+  r.innerHTML = loader;
+  try {
+    const c = await api('scanCheck', { code });
+    const bad = c.cancelled ? t('scanCancel') : !c.paid ? t('scanNotPaid') : c.picked ? t('scanPicked') : '';
+    r.innerHTML = `<div class="scres ${bad ? 'bad' : 'good'}"><div class="vfic">${bad ? '✕' : '✓'}</div><h3>${esc(c.name)} <span class="am">${esc(c.memberId)}</span></h3>
+      <p><b>${esc(c.item)} ×${c.qty}</b></p><p class="am">📅 ${esc(dayLbl(c.date))}${c.fee ? ' · ' + RM(c.fee) : ''}</p>
+      ${!c.today ? `<p class="am" style="color:var(--red)">${t('scanWrongDay')}</p>` : ''}${bad ? `<p><b>${bad}</b>${c.picked ? ' · ' + esc(c.picked) + (c.pickedBy ? ' · ' + esc(c.pickedBy) : '') : ''}</p>` : ''}
+      ${bad ? '' : `<button class="btn block" id="scGive">${t('scanGive')}</button>`}<button class="btn ghost block" id="scNext" style="margin-top:8px">${t('scanAgain')}</button></div>`;
+    $('#scNext').onclick = () => { r.innerHTML = ''; SCAN.busy = false; };
+    if (!bad) $('#scGive').onclick = async () => { try { await api('scanRedeem', { code }); toast('✅ ' + t('scanGiven')); r.innerHTML = ''; SCAN.busy = false; } catch (e) { toast(errMsg(e)); } };
+  } catch (e) { r.innerHTML = `<div class="scres bad"><div class="vfic">✕</div><h3>${esc(errMsg(e))}</h3><button class="btn ghost block" id="scNext">${t('scanAgain')}</button></div>`; $('#scNext').onclick = () => { r.innerHTML = ''; SCAN.busy = false; }; }
+}
+
+/* ---------- 核对员 ---------- */
+function verifyView() {
+  const st = S.vrSt || '待核对';
+  $('#app').innerHTML = topBar(t('vrT'), `<button class="btn ghost sm" data-fn="vrOnsite">${t('vrOnsite')}</button>`) +
+    `<div class="seg" style="margin:0 16px 12px">${[['待核对', 'vrPending'], ['已确认', 'vrDone'], ['已退回', 'vrBack']].map(([k, l]) => `<button class="${st === k ? 'on' : ''}" data-fn="vrSt" data-arg="${k}">${t(l)}</button>`).join('')}</div><div id="vb">${loader}</div>`;
+  api('finPending', { status: st }).then(l => {
+    S.vrList = l; const el = $('#vb'); if (!el) return;
+    el.innerHTML = l.length ? l.map(p => `<div class="msg vcard">
+      <div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(p.name)} <span class="am">${esc(p.memberId)}</span></b>${p.today ? `<span class="tag bad">${t('vrToday')}</span>` : ''}</div>
+      ${p.bills.map(x => `<div class="am">· ${esc(x.label)} <b>${RM(x.due)}</b></div>`).join('')}
+      <div class="vgrid"><div><span>${t('vrDue')}</span><b>${RM(p.due)}</b></div><div class="${p.mismatch ? 'warnv' : ''}"><span>${t('vrGot')}</span><b>${RM(p.amount)}</b></div>
+        <div><span>${esc(p.method)}</span><b>${esc(p.payDate)}</b></div><div class="${p.dupRef ? 'warnv' : ''}"><span>Ref</span><b>${esc(p.ref)}</b></div></div>
+      ${p.dupRef ? `<div class="tag bad">${t('vrDup')}</div> ` : ''}${p.mismatch ? `<div class="tag bad">${t('vrMis')}</div>` : ''}
+      <div class="am">${esc(p.time)}${p.by ? ' · ' + esc(p.by) + ' ' + esc(p.at) : ''}${p.why ? ' · ' + esc(p.why) : ''}${p.receipt ? ' · 🧾 ' + esc(p.receipt) : ''}</div>
+      <div class="vimg" id="vi_${esc(p.id)}"></div>
+      <div class="acts">${p.hasProof ? `<button class="btn ghost" data-fn="vrView" data-arg="${esc(p.id)}">🖼️ ${t('vrView')}</button>` : ''}
+        ${st === '待核对' ? `<button class="btn" data-fn="vrOk" data-arg="${esc(p.id)}">✅ ${t('vrOk')}</button><button class="btn ghost" data-fn="vrNo" data-arg="${esc(p.id)}">↩️ ${t('vrNo')}</button>` : ''}</div></div>`).join('') : `<div class="empty">${t('vrNone')}</div>`;
+  }).catch(e => { const el = $('#vb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+FN.vrSt = k => { S.vrSt = k; verifyView(); };
+FN.vrView = async id => { const box = $('#vi_' + id); if (!box) return; box.innerHTML = loader;
+  try { const f = await api('finProof', { id }); box.innerHTML = `<img src="data:${f.mime};base64,${f.data}" alt="" data-fn="vrBig" data-arg="${esc(id)}">`; } catch (e) { box.innerHTML = `<div class="err">${esc(errMsg(e))}</div>`; } };
+FN.vrBig = id => { const i = document.querySelector('#vi_' + id + ' img'); if (i) openSheet(t('vrView'), `<img src="${i.src}" style="width:100%">`); };
+FN.vrOk = id => { const p = (S.vrList || []).find(x => x.id === id); if (!p) return;
+  openSheet(t('vrOk'), `<form id="vrF"><div class="am">${esc(p.name)} · ${t('vrDue')} ${RM(p.due)} · ${t('vrGot')} ${RM(p.amount)}</div>
+    <label>${t('vrOkAmt')}</label><input name="amount" type="number" step="0.01" min="0" value="${p.amount.toFixed(2)}"><button class="btn block" style="margin-top:12px">✅ ${t('vrOk')}</button><div class="err" id="vrE"></div></form>`, () => {
+    $('#vrF').onsubmit = async e => { e.preventDefault(); try { await api('finConfirm', { id, amount: Number(e.target.amount.value) }); closeSheet(); toast(t('vrConfirmed')); verifyView(); } catch (err) { $('#vrE').textContent = errMsg(err); } }; }); };
+FN.vrNo = id => openSheet(t('vrNo'), `<form id="vnF"><label>${t('vrWhy')}</label><input name="why" required maxlength="100"><button class="btn block" style="margin-top:12px">↩️ ${t('vrNo')}</button><div class="err" id="vnE"></div></form>`, () => {
+  $('#vnF').onsubmit = async e => { e.preventDefault(); try { await api('finReject', { id, reason: e.target.why.value.trim() }); closeSheet(); verifyView(); } catch (err) { $('#vnE').textContent = errMsg(err); } }; });
+FN.vrOnsite = async () => {
+  try {
+    const l = await api('finOnsite');
+    let h = phead(t('vrOnsiteT'), esc(dmy(localDate())));
+    if (!l.length) h += `<div class="psum">${t('vrNone')}</div>`;
+    l.forEach(x => { h += `<h3 style="margin:14px 0 4px">${esc(x.title)} ${esc(x.time)}</h3><div class="psum">${t('vrDue')} ${RM(x.s.due)} · ${t('billPaid')} ${RM(x.s.paid)} · ${t('vrPending')} ${RM(x.s.pending)} · ${t('vrUnpaid')} ${RM(x.s.unpaid)}</div>`;
+      h += ptable([t('pr_no'), t('nameF'), 'ID', t('vrDue'), t('payMethod'), '✓'], x.pending.map(p => [p.name, p.memberId, RM(p.fee), t('vrPending'), '']).concat(x.unpaid.map(p => [p.name, p.memberId, RM(p.fee), t('vrUnpaid'), '']))); });
+    openPrint(h + pfoot());
+  } catch (e) { toast(errMsg(e)); }
+};
+
+/* ---------- 账务：对账 · 收款 · 现金日结 ---------- */
+function finView() {
+  const tabs = [['report', 'finReport'], ['collect', 'finCash'], ['close', 'finClose']].filter(x => x[0] !== 'report' || roles().verifier || roles().super);
+  const sub = tabs.some(x => x[0] === S.finSub) ? S.finSub : tabs[0][0];
+  $('#app').innerHTML = topBar(t('finT')) + `<div class="seg" style="margin:0 16px 12px">${tabs.map(([k, l]) => `<button class="${sub === k ? 'on' : ''}" data-fn="finSub" data-arg="${k}">${t(l)}</button>`).join('')}</div><div id="fb">${loader}</div>`;
+  ({ report: finReportV, collect: finCollectV, close: finCloseV })[sub]();
+}
+FN.finSub = k => { S.finSub = k; finView(); };
+function finReportV() {
+  const from = S.finFrom || localDate().slice(0, 8) + '01', to = S.finTo || localDate();
+  api('finReport', { from, to }).then(d => {
+    S.finRep = d; const el = $('#fb'); if (!el) return;
+    const kv = o => Object.keys(o).filter(k => o[k]).map(k => `<div class="item"><span>${esc(k)}</span><b style="margin-left:auto">${RM(o[k])}</b></div>`).join('') || `<div class="empty">-</div>`;
+    el.innerHTML = `<div class="row2" style="margin:0 16px 10px"><div><label>${t('finFrom')}</label><input type="date" id="fFrom" value="${from}"></div><div><label>${t('finTo')}</label><input type="date" id="fTo" value="${to}"></div></div>
+      <div class="fintot"><div><span>${t('finTotal')}</span><b>${RM(d.total)}</b></div><div><span>${t('finRefunds')}</span><b>${RM(d.refundTotal)}</b></div><div><span>${t('vrPending')}</span><b>${d.pending}</b></div></div>
+      <h3 class="sec">${t('finByMethod')}</h3><div class="group">${kv(d.byMethod)}</div><h3 class="sec">${t('finBySrc')}</h3><div class="group">${kv(d.bySrc)}</div>
+      <div style="margin:0 16px 10px"><button class="btn ghost block" data-fn="finCsv">${t('finExport')}</button></div>
+      <h3 class="sec">${t('finList')}</h3><div class="group">${d.list.map(r => `<button class="item" data-fn="rcptOpen" data-arg="${esc(r.no)}"><span style="flex:1;text-align:left"><b>${esc(r.no)}</b> ${r.status !== '有效' ? `<span class="tag bad">${esc(r.status)}</span>` : ''}
+        <div class="am">${esc(r.time)} · ${esc(r.payer)} · ${esc(r.method)}${r.ref ? ' · ' + esc(r.ref) : ''}</div></span><b>${RM(r.amount)}</b></button>`).join('') || `<div class="empty">${t('noData')}</div>`}</div>
+      ${d.refunds.length ? `<h3 class="sec">${t('finRefunds')}</h3><div class="group">${d.refunds.map(x => `<div class="item"><span style="flex:1"><b>${esc(x.no)}</b><div class="am">${esc(x.time)} · ${esc(x.method)} · ${esc(x.why)} · ${esc(x.by)}</div></span><b>-${RM(x.amount)}</b></div>`).join('')}</div>` : ''}`;
+    $('#fFrom').onchange = e => { S.finFrom = e.target.value; finReportV(); }; $('#fTo').onchange = e => { S.finTo = e.target.value; finReportV(); };
+  }).catch(e => { const el = $('#fb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+FN.finCsv = () => {
+  const d = S.finRep; if (!d) return;
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = [['收据号', '时间', '付款人', '会员编号', '项目', '金额', '付款方式', '参考号码', '付款日期', '确认人', '状态']]
+    .concat(d.list.map(r => [r.no, r.time, r.payer, r.memberId, r.items.map(x => x.label + ' ' + x.amount).join(' / '), r.amount.toFixed(2), r.method, r.ref, r.payDate, r.by, r.status]))
+    .concat([[], ['退款'], ['时间', '收据号', '金额', '方式', '原因', '操作人']]).concat(d.refunds.map(x => [x.time, x.no, x.amount.toFixed(2), x.method, x.why, x.by]));
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `对账_${d.from}_${d.to}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+function finCollectV() {
+  const el = $('#fb');
+  el.innerHTML = `<form id="fcF" style="margin:0 16px 12px"><label>${t('finSearch')}</label><div class="row2"><input name="q" value="${esc(S.fcQ || '')}" autocomplete="off"><button class="btn">🔍</button></div></form><div id="fcB"></div>`;
+  $('#fcF').onsubmit = e => { e.preventDefault(); S.fcQ = e.target.q.value.trim(); fcLoad(); };
+  if (S.fcQ) fcLoad();
+}
+async function fcLoad() {
+  const b = $('#fcB'); if (!b) return; b.innerHTML = loader;
+  try {
+    const d = await api('finMemberBills', { memberId: S.fcQ }); S.fcD = d;
+    const open = d.bills.filter(x => !x.paid && !x.pending);
+    b.innerHTML = `<div class="msg"><b>${esc(d.name)}</b> <span class="am">${esc(d.memberId)} · ${esc(d.phone)}</span></div>` + (open.length ? `<div class="group">${open.map(x => `<label class="item bill"><input type="checkbox" value="${esc(x.key)}" data-due="${x.due}" checked>
+      <span style="flex:1"><b>${esc(x.label)}</b><div class="am">${esc(x.src)} · ${esc(dayLbl(x.date))}</div></span><b>${RM(x.due)}</b></label>`).join('')}</div>
+      <div style="margin:0 16px"><button class="btn block" data-fn="fcGo">💵 ${t('finCollect')}</button></div>` : `<div class="empty">${t('billsNone')}</div>`) +
+      (d.bills.some(x => x.pending) ? `<div class="hint" style="margin:8px 16px">${t('billPending')}：${d.bills.filter(x => x.pending).map(x => esc(x.label)).join('、')}</div>` : '');
+  } catch (e) { b.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; }
+}
+function cashDialog(keys, due, done) {
+  openSheet(t('finCollect'), `<form id="cdF"><div class="am">${t('vrDue')} <b>${RM(due)}</b></div>
+    <label>${t('payMethod')}</label><select name="method">${['现金', '银行转账', 'DuitNow', 'TNG'].map(x => `<option>${x}</option>`).join('')}</select>
+    <label>${t('vrOkAmt')}</label><input name="amount" type="number" step="0.01" min="0" value="${due.toFixed(2)}">
+    <label>${t('payRef')}</label><input name="ref" maxlength="60"><label>${t('note2')}</label><input name="note" maxlength="100">
+    <button class="btn block" style="margin-top:12px">✅ ${t('finCollect')}</button><div class="err" id="cdE"></div></form>`, () => {
+    $('#cdF').onsubmit = async e => { e.preventDefault(); const f = e.target;
+      try { const r = await api('finCash', { keys, method: f.method.value, amount: Number(f.amount.value), ref: f.ref.value.trim(), note: f.note.value.trim() }); closeSheet(); toast(t('finCollected')); done && done(r); }
+      catch (err) { $('#cdE').textContent = errMsg(err); } }; });
+}
+FN.fcGo = () => { const ins = [...document.querySelectorAll('#fcB .bill input:checked')]; if (!ins.length) return toast(t('payNeedPick'));
+  cashDialog(ins.map(i => i.value), ins.reduce((n, i) => n + Number(i.dataset.due), 0), r => { fcLoad(); if (r.receipt) FN.rcptOpen(r.receipt); }); };
+FN.collectKey = a => { const [key, due] = String(a).split('@'); cashDialog([key], Number(due) || 0, r => { render(); if (r.receipt) FN.rcptOpen(r.receipt); }); };
+function finCloseV() {
+  const date = S.fcDate || localDate();
+  api('finCashInfo', { date }).then(d => {
+    const el = $('#fb'); if (!el) return;
+    el.innerHTML = `<form id="ccF" style="margin:0 16px"><label>日期</label><input type="date" name="date" value="${date}">
+      <div class="fintot"><div><span>${t('finExpect')}</span><b>${RM(d.expect)}</b></div></div>
+      <label>${t('finActual')}</label><input name="actual" type="number" step="0.01" min="0" required><label>${t('finHandTo')}</label><input name="to" required maxlength="40">
+      <label>${t('note2')}</label><input name="note" maxlength="100"><button class="btn block" style="margin-top:12px">${t('finCloseSave')}</button><div class="err" id="ccE"></div></form>
+      ${d.closes.length ? `<div class="group" style="margin-top:14px">${d.closes.map(c => `<div class="item"><span style="flex:1"><b>${esc(c.time)}</b><div class="am">${esc(c.by)} → ${esc(c.to)}${c.note ? ' · ' + esc(c.note) : ''}</div></span>
+        <span style="text-align:right">${RM(c.actual)}<div class="${Math.abs(c.diff) > 0.009 ? 'tag bad' : 'tag ok'}">${t('finDiff')} ${RM(c.diff)}</div></span></div>`).join('')}</div>` : ''}`;
+    $('#ccF').date.onchange = e => { S.fcDate = e.target.value; finCloseV(); };
+    $('#ccF').onsubmit = async e => { e.preventDefault(); const f = e.target;
+      try { const r = await api('finCashClose', { date, actual: Number(f.actual.value), to: f.to.value.trim(), note: f.note.value.trim() }); toast(`${t('done')} · ${t('finDiff')} ${RM(r.diff)}`); finCloseV(); } catch (err) { $('#ccE').textContent = errMsg(err); } };
+  }).catch(e => { const el = $('#fb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+FN.finVoid = no => voidDialog(no, false);
+FN.finRefund = no => voidDialog(no, true);
+function voidDialog(no, refund) {
+  const r = S.rcptCur && S.rcptCur.r;
+  openSheet(refund ? t('finRefundBtn') : t('finVoidBtn'), `<form id="vdF"><div class="am">${esc(no)}</div>${refund ? `<label>${t('vrOkAmt')}</label><input name="amount" type="number" step="0.01" value="${r ? r.amount.toFixed(2) : ''}">
+    <label>${t('payMethod')}</label><select name="method">${['现金', '银行转账', 'DuitNow', 'TNG'].map(x => `<option ${r && r.method === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}
+    <label>${t('finVoidWhy')}</label><input name="why" required maxlength="100"><button class="btn block" style="margin-top:12px;background:var(--red);color:#fff">${refund ? t('finRefundBtn') : t('finVoidBtn')}</button><div class="err" id="vdE"></div></form>`, () => {
+    $('#vdF').onsubmit = async e => { e.preventDefault(); const f = e.target;
+      try { await api('finVoid', { no, refund, reason: f.why.value.trim(), amount: refund ? Number(f.amount.value) : undefined, method: refund ? f.method.value : undefined }); closeSheet(); toast(t('done')); render(); }
+      catch (err) { $('#vdE').textContent = errMsg(err); } }; });
+}
+
+/* ---------- 超级管理员：身份 · 排班 · 操作记录 ---------- */
+function rolesView() {
+  const sub = S.roleSub || 'roles';
+  $('#app').innerHTML = topBar(t('rolesT')) + `<div class="seg" style="margin:0 16px 12px">${[['roles', 'roles'], ['audit', 'audit']].map(([k, l]) => `<button class="${sub === k ? 'on' : ''}" data-fn="roleSub" data-arg="${k}">${t(l)}</button>`).join('')}</div><div id="rlb">${loader}</div>`;
+  (sub === 'audit' ? auditV : rolesV)();
+}
+FN.roleSub = k => { S.roleSub = k; rolesView(); };
+function rolesV() {
+  api('finRoles').then(d => {
+    const el = $('#rlb'); if (!el) return;
+    const sec = (k, lbl, list, fixed) => `<h3 class="sec">${lbl}</h3><div class="msg"><div class="chips">${list.map(p => `<span class="chip">${esc(p.name)} <span class="am">${esc(p.id)}</span>${fixed ? '' : ` <button class="xbtn" data-fn="roleOff" data-arg="${k}|${esc(p.id)}">✕</button>`}</span>`).join('') || '<span class="am">—</span>'}</div>
+      ${fixed ? '' : `<form class="row2 roleAdd" data-role="${k}" style="margin-top:8px"><input name="id" placeholder="编号 ID" autocomplete="off"><button class="btn sm">${t('roleAdd')}</button></form>`}</div>`;
+    el.innerHTML = (d.superSet ? '' : `<div class="hint" style="margin:0 16px 10px;color:var(--red)">${t('roleNoSuper')}</div>`) +
+      sec('super', t('roleSuper'), d.super) + sec('admin', t('roleAdmin'), d.admin) + sec('verifier', t('roleVerifier'), d.verifier) + sec('scanner', t('roleScanner'), d.scanner) + sec('leader', t('roleLeader'), d.leader) +
+      `<h3 class="sec">${t('roleSched')}</h3><div class="msg"><form id="schF"><div class="row2"><input name="id" placeholder="编号 ID" required><input name="d" type="date" value="${localDate()}"></div>
+        <label>${t('roleDates')}</label><input name="more" placeholder="2027-01-09, 2027-01-16"><button class="btn sm" style="margin-top:8px">${t('roleSchedAdd')}</button></form>
+        <div class="group" style="margin-top:10px">${d.schedule.map(s => `<div class="item"><span style="flex:1"><b>${esc(dayLbl(s.date))}</b> · ${esc(s.name)} <span class="am">${esc(s.id)}</span></span><button class="xbtn" data-fn="schDel" data-arg="${s.row}">✕</button></div>`).join('') || '<div class="empty">—</div>'}</div></div>`;
+    el.querySelectorAll('.roleAdd').forEach(f => f.onsubmit = async e => { e.preventDefault(); try { await api('finSetRole', { role: f.dataset.role, memberId: f.id.value.trim(), on: true }); rolesV(); } catch (err) { toast(errMsg(err)); } });
+    $('#schF').onsubmit = async e => { e.preventDefault(); const f = e.target, dates = [f.d.value].concat(f.more.value.split(/[,，\s]+/).filter(Boolean));
+      try { await api('finSchedule', { memberId: f.id.value.trim(), dates }); rolesV(); } catch (err) { toast(errMsg(err)); } };
+  }).catch(e => { const el = $('#rlb'); if (el) el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+FN.roleOff = async a => { const [role, id] = a.split('|'); try { await api('finSetRole', { role, memberId: id, on: false }); rolesV(); } catch (e) { toast(errMsg(e)); } };
+FN.schDel = async row => { try { await api('finSchedule', { del: row }); rolesV(); } catch (e) { toast(errMsg(e)); } };
+function auditV() {
+  const el = $('#rlb');
+  el.innerHTML = `<form id="auF" style="margin:0 16px 10px"><input name="q" placeholder="🔍" value="${esc(S.auQ || '')}"></form><div id="auB">${loader}</div>`;
+  $('#auF').onsubmit = e => { e.preventDefault(); S.auQ = e.target.q.value.trim(); auditV(); };
+  api('finAudit', { q: S.auQ || '' }).then(l => { const b = $('#auB'); if (!b) return;
+    b.innerHTML = `<div class="group">${l.map(x => `<div class="item" style="align-items:flex-start"><span style="flex:1"><b>${esc(x.act)}</b> <span class="am">${esc(x.target)}</span><div class="am">${esc(x.time)} · ${esc(x.who)}</div>${x.detail ? `<div class="am">${esc(x.detail)}</div>` : ''}</span></div>`).join('') || `<div class="empty">—</div>`}</div>`;
+  }).catch(e => { const b = $('#auB'); if (b) b.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; });
+}
+
+/* ---------- 管理后台：法物进货/盘点、收款按钮、法會结账、订餐名单加已缴 ---------- */
+const _aShop15 = aShop;
+aShop = async function () {
+  await _aShop15();
+  const el = $('#abody'); if (!el) return;
+  el.querySelectorAll('.group [data-fn="itemForm"][data-arg]').forEach(b => {
+    const i = (S.aItems || []).find(x => x.id === b.dataset.arg); if (!i) return;
+    if (i.stock != null && i.stock <= 5) b.querySelector('.am').insertAdjacentHTML('beforeend', ` <span class="tag bad">⚠️ ${t('stockLow')}</span>`);
+    b.insertAdjacentHTML('afterend', `<div class="stkrow"><button class="btn ghost sm" data-fn="stockIn" data-arg="${esc(i.id)}">${t('stockIn')}</button><button class="btn ghost sm" data-fn="stockCount" data-arg="${esc(i.id)}">${t('stockCount')}</button><button class="btn ghost sm" data-fn="stockLogV" data-arg="${esc(i.id)}">${t('stockLog')}</button></div>`);
+  });
+  (S.aOrd && S.aOrd.list || []).forEach(o => {
+    if (!o.fee || o.status === '取消') return;
+    const btn = el.querySelector(`[data-ost="${o.id}|已领取"]`), row = btn ? btn.closest('.item') : null; if (!row) return;
+    row.querySelector('.am').insertAdjacentHTML('beforeend', o.paid ? ` · <span class="tag ok">${t('billPaid')}</span>` : ` · <span class="tag bad">${t('vrUnpaid')}</span>`);
+    if (!o.paid) btn.insertAdjacentHTML('beforebegin', `<button class="btn sm" data-fn="collectKey" data-arg="法物:${esc(o.id)}@${o.fee}" style="margin-right:6px">💵 ${t('paidMark')}</button>`);
+  });
+};
+FN.stockIn = id => { const i = (S.aItems || []).find(x => x.id === id) || {};
+  openSheet(t('stockIn') + ' · ' + (i.name || ''), `<form id="siF"><label>${t('stockQty')}</label><input name="qty" type="number" min="1" required><label>${t('stockCost')}</label><input name="cost" type="number" step="0.01" min="0">
+    <label>${t('stockSupplier')}</label><input name="supplier" maxlength="60"><label>${t('payDate')}</label><input name="date" type="date" value="${localDate()}"><label>${t('note2')}</label><input name="note" maxlength="100">
+    <button class="btn block" style="margin-top:12px">${t('stockIn')}</button><div class="err" id="siE"></div></form>`, () => {
+    $('#siF').onsubmit = async e => { e.preventDefault(); const f = e.target;
+      try { const r = await api('finStockIn', { itemId: id, qty: Number(f.qty.value), cost: f.cost.value, supplier: f.supplier.value.trim(), date: f.date.value, note: f.note.value.trim() }); closeSheet(); toast(`✅ ${t('stock')} ${r.stock}`); aShop(); }
+      catch (err) { $('#siE').textContent = errMsg(err); } }; }); };
+FN.stockCount = id => { const i = (S.aItems || []).find(x => x.id === id) || {};
+  openSheet(t('stockCount') + ' · ' + (i.name || ''), `<form id="scF"><div class="am">${t('stock')} ${i.stock == null ? '∞' : i.stock}</div><label>${t('stockActual')}</label><input name="actual" type="number" min="0" required>
+    <label>${t('stockWhy')}</label><input name="why" required maxlength="100"><button class="btn block" style="margin-top:12px">${t('stockCount')}</button><div class="err" id="scE"></div></form>`, () => {
+    $('#scF').onsubmit = async e => { e.preventDefault(); const f = e.target;
+      try { await api('finStockCount', { itemId: id, actual: Number(f.actual.value), reason: f.why.value.trim() }); closeSheet(); toast(t('done')); aShop(); } catch (err) { $('#scE').textContent = errMsg(err); } }; }); };
+FN.stockLogV = async id => { openSheet(t('stockLog'), loader);
+  try { const l = await api('finStockLog', { itemId: id }); $('#sheetBody').innerHTML = `<div class="group">${l.map(x => `<div class="item" style="align-items:flex-start"><span style="flex:1"><b>${esc(x.type)}</b> <span class="am">${esc(x.time)}</span>
+      <div class="am">${esc(x.by)}${x.supplier ? ' · ' + esc(x.supplier) : ''}${x.cost !== '' && x.cost != null ? ' · @RM' + esc(x.cost) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></span>
+      <span style="text-align:right"><b style="color:${x.delta < 0 ? 'var(--red)' : '#2e7d32'}">${x.delta > 0 ? '+' : ''}${x.delta}</b><div class="am">= ${esc(x.bal)}</div></span></div>`).join('') || `<div class="empty">—</div>`}</div>`; }
+  catch (e) { sheetErr(e); } };
+
+/* 法會报名名单：「标记已缴」= 收款开收据；加「结账」 */
+const _api15 = api;
+api = async function (action, data) {
+  if (action === 'adminSetPaid' && data && data.paid && data.amount == null && !data._ok) {
+    const reg = ((S.evRegs || []).find(x => x.memberId === data.memberId) || {});
+    return new Promise((res, rej) => cashDialog([`法會:${data.activityId}|${data.memberId}`], Number(reg.fee) || 0, r => res(r)));
+  }
+  const r = await _api15(action, data);
+  if (action === 'adminRegistrants') S.evRegs = r;
+  return r;
+};
+const _evDetail15 = FN.eventDetail;
+FN.eventDetail = id => {
+  _evDetail15(id);
+  const iv = setInterval(() => { const b = $('#sheetBody'); if (!b || b.querySelector('.loader')) return; clearInterval(iv);
+    if (!b.querySelector('[data-fn="evMoney"]') && (S.evRegs || []).some(x => x.fee > 0)) b.insertAdjacentHTML('afterbegin', `<button class="btn ghost block" data-fn="evMoney" data-arg="${esc(id)}" style="margin-bottom:10px">${t('evMoney')}</button>`);
+    (S.evRegs || []).forEach(x => { if (!x.receipt && !x.pending) return; const bt = b.querySelector(`[data-paid="${x.memberId}"]`); if (bt && !bt.nextElementSibling?.classList.contains('rno'))
+      bt.insertAdjacentHTML('afterend', x.receipt ? `<button class="tag ok rno" data-fn="rcptOpen" data-arg="${esc(x.receipt)}">🧾 ${esc(x.receipt)}</button>` : `<span class="tag warn rno">${t('billPending')}</span>`); });
+  }, 120);
+  setTimeout(() => clearInterval(iv), 8000);
+};
+FN.evMoney = async id => {
+  try { const s = await api('finEventSummary', { activityId: id });
+    openSheet(t('evMoneyT'), `<div class="fintot"><div><span>${t('vrDue')}</span><b>${RM(s.due)}</b></div><div><span>${t('billPaid')}</span><b>${RM(s.paid)}</b></div><div><span>${t('vrPending')}</span><b>${RM(s.pending)}</b></div><div><span>${t('vrUnpaid')}</span><b>${RM(s.unpaid)}</b></div></div>
+      <h3 class="sec">${t('finByMethod')}</h3><div class="group">${Object.keys(s.byMethod).map(k => `<div class="item"><span>${esc(k)}</span><b style="margin-left:auto">${RM(s.byMethod[k])}</b></div>`).join('') || '<div class="empty">—</div>'}</div>
+      ${s.unpaidList.length ? `<h3 class="sec">${t('vrUnpaid')}</h3><div class="group">${s.unpaidList.map(x => `<div class="item"><span style="flex:1">${esc(x.name)} <span class="am">${esc(x.memberId)}</span></span><b>${RM(x.fee)}</b><button class="btn sm" style="margin-left:8px" data-fn="collectKey" data-arg="${esc(x.key)}@${x.fee}">💵</button></div>`).join('')}</div>` : ''}
+      ${s.pendingList.length ? `<h3 class="sec">${t('vrPending')}</h3><div class="group">${s.pendingList.map(x => `<div class="item"><span style="flex:1">${esc(x.name)}</span><b>${RM(x.fee)}</b></div>`).join('')}</div>` : ''}`); }
+  catch (e) { toast(errMsg(e)); }
+};
+/* 订餐名单打印：加「已缴 / 已领」 */
+FN.printMeals = () => {
+  const d = S.aMeal; if (!d) return;
+  let h = phead(t('mealList'), `${esc(dayLbl(d.date))} · ${t('mealDl')} ${esc(dtDisp(d.deadline))}`);
+  h += `<div class="psum">${Object.keys(d.totals).map(k => `${esc(k)}: <b>${d.totals[k]}</b>`).join(' · ')}${d.qty ? ` · ${t('mealTotal')} <b>${d.qty}</b>` : ''}${d.fee ? ` · RM<b>${d.fee}</b>` : ''}</div>`;
+  h += ptable([t('pr_no'), t('nameF'), 'ID', t('phone'), t('mealOrder'), t('mealTotal'), t('mealFee'), t('billPaid').replace('✅ ', ''), t('ticketPicked'), t('note2')],
+    d.list.map(x => [x.name, x.memberId, x.phone, x.item, x.qty, x.fee ? 'RM' + x.fee : '', x.fee ? (x.paid ? '✓' : '') : '—', x.picked ? '✓' : '', x.note]));
+  openPrint(h + pfoot());
+};
+
+/* ---------- 样式 ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.gi{position:relative}.gnb{position:absolute;top:2px;right:14px}
+.bill{gap:10px;cursor:pointer}.bill input{width:20px;height:20px;flex:none}
+.paybar{position:sticky;bottom:84px;margin:10px 16px;background:#3A1F04;color:#FFF8E6;border-radius:16px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.paybar b{color:#FBE7A6}
+.payinfo{background:#FBE7A6;border-radius:14px;padding:12px;margin-bottom:12px}.pinf{display:flex;align-items:center;gap:8px;padding:4px 0}.pinf span{color:#6B4A1F;font-size:13px;min-width:70px}.pinf b{flex:1;word-break:break-all}
+.payqr{display:block;width:180px;max-width:70%;margin:6px auto;border-radius:10px;background:#fff}
+.rwrap{background:#eee;border-radius:14px;padding:14px;display:flex;justify-content:center}
+.rcpt{position:relative;background:#fff;width:300px;max-width:100%;padding:16px 14px 18px;font-family:ui-monospace,Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:12.5px;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow:hidden}
+.rlogo{display:block;width:70px;height:70px;margin:0 auto 4px}.rtitle{text-align:center;font-weight:700;font-size:16px;font-family:"Noto Serif SC",serif}.rsm{text-align:center;font-size:11px;color:#444}
+.rdash{border-top:1px dashed #777;margin:8px 0}.rrow{display:flex;justify-content:space-between;gap:8px}.ritem{display:flex;justify-content:space-between;gap:10px;margin:3px 0}.ritem span:first-child{flex:1}
+.rtot{font-size:15px;font-weight:700;margin-top:2px}.rqr{width:130px;margin:6px auto 2px}.rqr svg{width:100%;height:auto}.rthanks{text-align:center;margin-top:8px;font-weight:700}
+.rcopy{position:absolute;top:44%;left:-30px;right:-30px;text-align:center;transform:rotate(-24deg);font-size:34px;font-weight:800;color:rgba(163,34,27,.16);letter-spacing:4px;pointer-events:none}
+.rstamp{position:absolute;top:30%;left:20px;right:20px;text-align:center;border:4px solid rgba(163,34,27,.75);color:rgba(163,34,27,.85);font-size:30px;font-weight:800;transform:rotate(-12deg);padding:4px;pointer-events:none}
+.rprint{display:flex;justify-content:center}.rprint .rcpt{box-shadow:none;border:1px solid #ddd}
+.ticket{display:flex;gap:12px;margin:0 16px 12px;background:#fff;border-radius:16px;padding:12px;border:2px dashed #E8B018}.ticket.used{opacity:.55}.tkl{flex:1}
+.tkq{width:120px;text-align:center}.tkq svg{width:120px;height:120px}.tkc{font-size:10px;color:#888;word-break:break-all}
+.vfres{text-align:center;padding:14px;border-radius:16px;margin:8px 0 12px}.vfres.good{background:#e8f5e9}.vfres.bad{background:#fdecea}.vfic{font-size:44px;font-weight:800}.vfres.good .vfic{color:#2e7d32}.vfres.bad .vfic{color:#c62828}
+.scanbox{position:relative;margin:0 16px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:1/1}.scanbox video{width:100%;height:100%;object-fit:cover}
+.scanframe{position:absolute;inset:18%;border:3px solid #E8B018;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scres{text-align:center;padding:14px;border-radius:16px;margin-top:10px}.scres.good{background:#e8f5e9}.scres.bad{background:#fdecea}
+.vcard .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.vgrid>div{background:#FFF8E6;border-radius:10px;padding:6px 8px}.vgrid span{display:block;font-size:11px;color:#6B4A1F}
+.vgrid .warnv{background:#fdecea}.vimg img{width:100%;border-radius:12px;margin-top:8px;cursor:zoom-in}
+.fintot{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:8px 16px 12px}.fintot>div{background:#FBE7A6;border-radius:12px;padding:8px 10px}.fintot span{display:block;font-size:11.5px;color:#6B4A1F}.fintot b{font-size:16px}
+.stkrow{display:flex;gap:6px;padding:0 14px 10px;border-bottom:1px solid #f0e3c0}.xbtn{border:0;background:none;color:var(--red);font-size:14px;cursor:pointer}.rno{margin-left:6px;border:0;cursor:pointer}
+@media print{.rprint .rcpt{border:0;width:72mm}}
+</style>`);
+
+/* ---------- 演示资料 ---------- */
+(() => {
+  if (DM.me) DM.me.roles = { super: true, verifier: true, scanner: true, cashier: true };
+  const td = localDate(), now = td + ' 09:12';
+  DM2.pay = {
+    info: { bank: 'Maybank', accName: 'XIU ZHEN WU DAO YUAN', accNo: '5123 4567 8901', duitnow: '012-345 6789', duitnowQr: '', tng: '012-345 6789', tngQr: '',
+      note: '转账后请在 App 上传付款截图和参考号码，核对后会发收据给你。', methods: ['银行转账', 'DuitNow', 'TNG'] },
+    bills: [{ key: '法會:E1|' + DM.me.id, src: '法會', label: '冤親債主超度法會（疏文 ×2、超度 ×1）', date: td, due: 70, paid: false, pending: false, deadline: td + ' 23:59', closed: false },
+      { key: '订餐:O1', src: '订餐', label: '订餐 素食便当 ×2', date: td, due: 16, paid: false, pending: false, deadline: td + ' 23:59', closed: false },
+      { key: '法物:P1', src: '法物', label: '心经 ×1', date: td, due: 15, paid: false, pending: true, deadline: '', closed: false }],
+    history: [{ id: 'Y1', time: now, method: 'DuitNow', amount: 15, ref: 'DN88231', status: '待核对', bills: [{ label: '心经 ×1', due: 15 }], why: '', receipt: '' }] };
+  DM2.rc = [{ no: 'R' + td.slice(2).replace(/-/g, '') + '-0001', time: td + ' 08:40', memberId: DM.me.id, payer: DM.me.name, items: [{ label: '生日祈福法會（生日祈福 ×1）', amount: 30 }],
+    amount: 30, method: '银行转账', ref: 'MB771234', by: '陈道明（100002）', status: '有效', prints: 0, code: 'DEMO123456' }];
+  DM2.head = { title: '修真悟道院', addr: '#8, Jalan Kikik, 13400 Butterworth, Penang', phone: '012-345 6789', footer: '感恩随喜 · 功德圆满' };
+  DM2.vr = [{ id: 'Y2', time: td + ' 00:41', memberId: '100009', name: '林妙音', bills: [{ key: 'x', label: '冤親債主超度法會（疏文 ×3）', due: 30 }], due: 30, amount: 30, method: 'DuitNow', ref: 'DN55120', payDate: td, hasProof: true, status: '待核对', today: true, dupRef: false, mismatch: false },
+    { id: 'Y3', time: td + ' 07:02', memberId: '100012', name: '黃善信', bills: [{ key: 'y', label: '冤親債主超度法會（超度 ×2）', due: 60 }], due: 60, amount: 50, method: 'TNG', ref: 'DN55120', payDate: td, hasProof: true, status: '待核对', today: true, dupRef: true, mismatch: true }];
+})();
+const DEMO_PROOF = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="560"><rect width="360" height="560" fill="#f4f6fb"/><rect y="0" width="360" height="90" fill="#1a4fa0"/><text x="180" y="55" fill="#fff" font-size="22" text-anchor="middle" font-family="sans-serif">DuitNow Transfer</text><text x="180" y="170" font-size="40" text-anchor="middle" font-family="sans-serif" fill="#1b5e20">RM 30.00</text><text x="180" y="210" font-size="16" text-anchor="middle" font-family="sans-serif" fill="#555">Successful</text><text x="30" y="290" font-size="15" font-family="sans-serif">To: XIU ZHEN WU DAO YUAN</text><text x="30" y="325" font-size="15" font-family="sans-serif">Ref: DN55120</text><text x="30" y="360" font-size="15" font-family="sans-serif">示范截图 Demo</text></svg>')));
+const _demo15 = demo2;
+demo2 = function (action, d) {
+  const P = DM2.pay;
+  switch (action) {
+    case 'payBills': return { bills: P.bills, info: P.info, history: P.history };
+    case 'paySubmit': d.keys.forEach(k => { const b = P.bills.find(x => x.key === k); if (b) b.pending = true; }); P.history.unshift({ id: 'Y' + Date.now(), time: localDate() + ' ' + new Date().toTimeString().slice(0, 5), method: d.method, amount: d.amount, ref: d.ref, status: '待核对', bills: P.bills.filter(b => d.keys.indexOf(b.key) >= 0), why: '', receipt: '' }); return { id: 'Y' };
+    case 'payCancel': { const h = P.history.find(x => x.id === d.id); if (h) h.status = '已撤回'; return true; }
+    case 'myReceipts': return { head: DM2.head, list: DM2.rc };
+    case 'receiptGet': return { head: DM2.head, r: DM2.rc.find(x => x.no === d.no) || DM2.rc[0] };
+    case 'receiptPrinted': { const r = DM2.rc.find(x => x.no === d.no) || DM2.rc[0]; r.prints++; return { prints: r.prints }; }
+    case 'receiptVerify': { const r = DM2.rc.find(x => x.no === d.no && x.code === d.code); return r ? Object.assign({ valid: true, head: DM2.head }, r, { payer: r.payer[0] + '*' + r.payer.slice(-1) }) : { valid: false }; }
+    case 'myTickets': return [{ kind: 'M', id: 'O2612270001', title: '🍱 素食便当 ×2', date: localDate(), sub: '星期六 氣功班', paid: false, fee: 16, picked: false, code: 'WDY:M:O2612270001:DEMO1' },
+      { kind: 'S', id: 'P2612270002', title: '🎁 心经 ×1', date: localDate(), sub: '冤親債主超度法會', paid: true, fee: 15, picked: false, code: 'WDY:S:P2612270002:DEMO2' }];
+    case 'scanCheck': return { kind: 'M', id: 'O1', name: '林妙音', memberId: '100009', item: '素食便当', qty: 2, date: localDate(), today: true, fee: 16, paid: true, cancelled: false, picked: '', pickedBy: '' };
+    case 'scanRedeem': return { done: true };
+    case 'finPending': return d.status && d.status !== '待核对' ? [] : DM2.vr;
+    case 'finProof': return { mime: 'image/svg+xml', data: DEMO_PROOF.split(',')[1] };
+    case 'finConfirm': case 'finReject': DM2.vr = DM2.vr.filter(x => x.id !== d.id); return { receipt: DM2.rc[0].no };
+    case 'finOnsite': return [{ id: 'E1', title: '冤親債主超度法會', time: '11:00am', s: { due: 1280, paid: 1100, pending: 90, unpaid: 90 }, pending: DM2.vr.map(x => ({ name: x.name, memberId: x.memberId, fee: x.due })), unpaid: [{ name: '李福安', memberId: '100014', fee: 90 }] }];
+    case 'finReport': return { from: d.from, to: d.to, list: DM2.rc.map(r => Object.assign({ payDate: localDate() }, r)), byMethod: { 银行转账: 830, DuitNow: 1240, TNG: 310, 现金: 420 }, bySrc: { 法會: 2380, 法物: 260, 订餐: 160 }, total: 2800, refunds: [], refundTotal: 0, pending: DM2.vr.length, closes: [] };
+    case 'finMemberBills': return { memberId: DM.me.id, name: DM.me.name, phone: DM.me.phone || '', bills: P.bills };
+    case 'finCash': d.keys.forEach(k => { const b = P.bills.find(x => x.key === k); if (b) b.paid = true; }); return { receipt: DM2.rc[0].no };
+    case 'finCashInfo': return { date: d.date || localDate(), expect: 420, closes: [] };
+    case 'finCashClose': return { expect: 420, diff: (Number(d.actual) || 0) - 420 };
+    case 'finEventSummary': return { due: 1280, paid: 1100, pending: 90, unpaid: 90, byMethod: { DuitNow: 640, 银行转账: 310, 现金: 150 }, unpaidList: [{ memberId: '100014', name: '李福安', fee: 90, key: 'k' }], pendingList: [] };
+    case 'finRoles': return { super: [{ id: '100002', name: '陈道明' }], admin: [{ id: '100002', name: '陈道明' }, { id: '100003', name: '黃善信' }], verifier: [{ id: '100011', name: '周慧心' }], scanner: [], leader: [{ id: '100007', name: '林正陽' }],
+      schedule: [{ row: 2, id: '100009', name: '林妙音', role: '扫描员', date: localDate() }], superSet: true };
+    case 'finSetRole': case 'finSchedule': case 'finVoid': return true;
+    case 'finAudit': return [{ time: localDate() + ' 08:41', who: '周慧心（100011）', act: '确认付款', target: 'Y1', detail: 'RM30 收据 ' + DM2.rc[0].no }, { time: localDate() + ' 08:30', who: '陈道明（100002）', act: '进货', target: 'I1', detail: '心经 +20 @RM8 · 佛具店' }];
+    case 'finStockIn': return { stock: 30 };
+    case 'finStockCount': return { stock: 9 };
+    case 'finStockLog': return [{ time: localDate() + ' 08:30', type: '进货', delta: 20, bal: 30, cost: 8, supplier: '佛具店', note: '', by: '陈道明' }, { time: localDate() + ' 10:02', type: '出货（预订）', delta: -1, bal: 29, cost: '', supplier: '', note: '林妙音', by: '林妙音' }];
+  }
+  return _demo15(action, d);
+};
+
 /* ---------- 启动 ---------- */
 (async () => {
   if (S.token) {
